@@ -65,6 +65,42 @@ def run_group(sweep_dir, group, seed, extra):
     return "ok" if subprocess.run(cmd, cwd=ROOT).returncode == 0 else "failed"
 
 
+def family(group):
+    return group.rsplit("_e", 1)[0]  # r50_crop / r50_full / r18_scratch
+
+
+def eta(sweep_dir, groups, seeds):
+    """Remaining time, from the seconds per epoch measured on finished runs."""
+    per_epoch, remaining, unknown = {}, 0.0, []
+    for st in sweep_dir.glob("*_s*/status.json"):
+        s = json.load(open(st))
+        if s.get("state") == "finished" and ".old_" not in st.parent.name:
+            g = st.parent.name.rsplit("_s", 1)[0]
+            per_epoch.setdefault(family(g), []).append(s["elapsed_s"] / s["epochs"])
+    rate = {f: statistics.mean(v) for f, v in per_epoch.items()}
+    done = 0
+    for g in groups:
+        epochs = int(GRID[g][1][GRID[g][1].index("--epochs") + 1])
+        for seed in seeds:
+            run_dir = sweep_dir / f"{g}_s{seed}"
+            st = state(run_dir)
+            if st == "finished":
+                done += 1
+            elif st == "running":
+                remaining += json.load(open(run_dir / "status.json")).get("eta_s") or 0
+            elif family(g) in rate:
+                remaining += rate[family(g)] * epochs
+            else:
+                unknown.append(f"{g}_s{seed}")
+    total = len(groups) * len(seeds)
+    print(f"progress: {done}/{total} runs finished")
+    print("seconds per epoch: " + ", ".join(f"{f}={r:.0f}s" for f, r in rate.items()))
+    msg = f"remaining: ~{remaining / 3600:.1f} h"
+    if unknown:
+        msg += f" + {len(unknown)} runs with no timing yet ({', '.join(sorted({family(u.rsplit('_s', 1)[0]) for u in unknown}))})"
+    print(msg + "\n")
+
+
 def summarise(sweep_dir):
     rows = []
     for run_dir in sorted(sweep_dir.glob("*_s*")):
@@ -124,6 +160,8 @@ def main():
         failed = [f"{g}_s{s}" for g, s, r in results if r == "failed"]
         print(f"\nsweep done in {(time.time() - t0) / 60:.0f} min"
               + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+    else:
+        eta(sweep_dir, args.groups, args.seeds)
     summarise(sweep_dir)
 
 
