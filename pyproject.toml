@@ -22,6 +22,10 @@ dependencies = [
 
 [tool.uv]
 package = false
+# ultralytics pulls the GUI build of OpenCV, which needs libGL; on the DGX
+# (Singularity container) that libGL is incompatible. grad-cam already brings
+# opencv-python-headless, which provides the same cv2 module without GUI.
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
 
 [tool.uv.sources]
 clip = { git = "https://github.com/ultralytics/CLIP.git" }
