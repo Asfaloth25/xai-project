@@ -136,3 +136,8 @@ Acuerdo con la tabla 87,2%; 204 alertas (134 possible_missing, 70 possible_wrong
   - **Fallo claro del modelo**: seasnake stripes (bandas evidentes, p = 0,08).
   - **Distribución de fotos ≠ animal típico**: termite white (la tabla describe obreras; iNat muestra aladas y soldados oscuros), chicken red (muchas gallinas negras o sedosas).
   - **Errores probables de la tabla**: raccoon spots = 1 (AwA2), raccoon brown = 0, elephant brown = 0 (barro), pike silver = 0, skua white = 0, gorilla longleg = 1.
+
+**Decisión (2026-12-01): la tabla describe el animal típico**, no lo que aparece en las fotos.
+Solo se corrigen dos errores claros de AwA2, mediante `awa2_overrides.csv`: raccoon spots 1→0 y gorilla longleg 1→0.
+El resto de las alertas visuales (elefante marrón por el barro, termitas aladas, lucio plateado, fondo azul…) se mantienen en la tabla y se presentan en el informe como desajuste foto/anotación y atajos del modelo.
+Los entrenamientos anteriores usan la tabla sin estas dos correcciones; el efecto es mínimo (2 de 4.100 celdas), pero conviene reentrenar antes de la evaluación final.

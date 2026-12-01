@@ -3,3 +3,5 @@ antelope,black,0,AwA2 continuous value missing (-1); manual annotation
 antelope,white,1,AwA2 continuous value missing (-1); manual annotation (white belly/markings)
 antelope,blue,0,AwA2 continuous value missing (-1); manual annotation
 antelope,brown,1,AwA2 continuous value missing (-1); manual annotation
+raccoon,spots,0,"Audit 2026-12-01: AwA2 says spotted; raccoons have a facial mask and ringed tail, no spots (model p=0.10, RISE on the mask)"
+gorilla,longleg,0,"Audit 2026-12-01: AwA2 says long legs; gorillas have short legs relative to the body (model p=0.12)"
