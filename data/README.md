@@ -35,7 +35,7 @@ Atributos de AwA2 que se dejaron fuera y por qué:
 | `awa2_proxy` | 4 | Se toma una clase muy cercana: pony→horse, calf→cow, fruitbat y vampire→bat. |
 | `manual` | 82 | Anotadas en `annotations/zoo_visual_manual.csv` **por Claude, a partir de conocimiento general. Pendientes de revisión humana.** |
 
-Los valores ausentes de AwA2 (−1 en la matriz continua) se resuelven en `annotations/awa2_overrides.csv`; solo afecta a cuatro colores de *antelope*. Si aparece un valor ausente sin corrección, el script falla.
+Los valores ausentes de AwA2 (−1 en la matriz continua) se resuelven en `annotations/awa2_overrides.csv`; solo afecta a cuatro colores de *antelope*. El mismo fichero recoge dos correcciones de errores de AwA2 detectados en la auditoría de anotaciones (*raccoon spots* y *gorilla longleg*, ambos a 0). Si aparece un valor ausente sin corrección, el script falla.
 
 En las filas `awa2` y `awa2_proxy`, los colores extra valen 0 salvo que `awa2_overrides.csv` diga otra cosa. Ninguno de esos 19 mamíferos es verde, rosa ni plateado.
 
