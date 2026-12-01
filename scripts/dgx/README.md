@@ -53,13 +53,29 @@ Si no hay `uv`, se instala en tu usuario sin permisos de administrador:
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Para copiar el proyecto desde tu portátil, sin el entorno, ejecuta esto **en el portátil**, cambiando el usuario y el servidor por los tuyos:
+El código está en un repositorio privado de GitHub: <https://github.com/Asfaloth25/xai-project>. Para clonarlo en la DGX hace falta autenticarse una vez. Lo más sencillo es crear un *token* en GitHub (Settings → Developer settings → Personal access tokens, con permiso de lectura sobre ese repositorio) y usarlo como contraseña al clonar:
 
 ```bash
-rsync -av --exclude .venv --exclude runs ~/XAI_project/ USUARIO@SERVIDOR:XAI_project/
+git clone https://github.com/Asfaloth25/xai-project.git XAI_project
 ```
 
-Si no tienes acceso por SSH, la alternativa es subirlo a un repositorio git privado y clonarlo desde la DGX. Las imágenes no van en git, así que habría que volver a descargarlas allí con `scripts/download_images.py`.
+Para traer cambios posteriores, desde la carpeta del proyecto:
+
+```bash
+git pull
+```
+
+En git **no** van las imágenes (`data/images/`, ~1,7 GB), los pesos (`*.pt`, `models/`) ni `runs/`. Las imágenes se pueden copiar desde el portátil, si hay SSH:
+
+```bash
+rsync -av ~/XAI_project/data/images/ USUARIO@SERVIDOR:XAI_project/data/images/
+```
+
+O volver a descargarlas en la DGX, si tiene Internet. Ojo: iNaturalist puede devolver fotos distintas a las de ahora, y `data/processed/detections.csv` y la auditoría a medias se refieren a las fotos concretas del portátil. Si las descargas de nuevo, hay que repetir la detección con `scripts/detect_animals.py`.
+
+```bash
+uv run python scripts/download_images.py
+```
 
 ## 3. Lanzar un entrenamiento
 
@@ -85,13 +101,7 @@ Necesita en la DGX estas carpetas del proyecto:
 - `data/processed/` (tabla, partición y detecciones);
 - y, para terminar la auditoría que quedó a medias, `runs/audit_20261201-144813/` (~450 MB, con los pliegues 1 a 5 ya entrenados).
 
-Desde el portátil, cambiando el usuario y el servidor por los tuyos, copia primero el proyecto:
-
-```bash
-rsync -av --exclude .venv --exclude runs ~/XAI_project/ USUARIO@SERVIDOR:XAI_project/
-```
-
-Y después la auditoría a medias:
+El código y `data/processed/` llegan con `git clone` (apartado 2); las imágenes, con `rsync` o descargándolas de nuevo. La auditoría a medias no está en git; si quieres terminarla en vez de empezar de cero, cópiala desde el portátil:
 
 ```bash
 rsync -av ~/XAI_project/runs/audit_20261201-144813 USUARIO@SERVIDOR:XAI_project/runs/
