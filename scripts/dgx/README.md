@@ -65,17 +65,13 @@ Para traer cambios posteriores, desde la carpeta del proyecto:
 git pull
 ```
 
-En git **no** van las imágenes (`data/images/`, ~1,7 GB), los pesos (`*.pt`, `models/`) ni `runs/`. Las imágenes se pueden copiar desde el portátil, si hay SSH:
+En git **no** van los ficheros de las fotos (~1,7 GB), los pesos (`*.pt`, `models/`) ni `runs/`. Lo que sí va es el `meta.csv` de cada animal, con la URL exacta de cada foto. Con él, este script descarga en la DGX **las mismas fotos** que hay en el portátil (no vuelve a buscar en iNaturalist), así que `detections.csv` y los resultados siguen siendo válidos:
 
 ```bash
-rsync -av ~/XAI_project/data/images/ USUARIO@SERVIDOR:XAI_project/data/images/
+uv run python scripts/fetch_images.py
 ```
 
-O volver a descargarlas en la DGX, si tiene Internet. Ojo: iNaturalist puede devolver fotos distintas a las de ahora, y `data/processed/detections.csv` y la auditoría a medias se refieren a las fotos concretas del portátil. Si las descargas de nuevo, hay que repetir la detección con `scripts/detect_animals.py`.
-
-```bash
-uv run python scripts/download_images.py
-```
+Tarda unos minutos y muestra el progreso. Si se corta o falla alguna foto, vuelve a ejecutarlo: solo descarga las que faltan.
 
 ## 3. Lanzar un entrenamiento
 
@@ -101,7 +97,7 @@ Necesita en la DGX estas carpetas del proyecto:
 - `data/processed/` (tabla, partición y detecciones);
 - y, para terminar la auditoría que quedó a medias, `runs/audit_20261201-144813/` (~450 MB, con los pliegues 1 a 5 ya entrenados).
 
-El código y `data/processed/` llegan con `git clone` (apartado 2); las imágenes, con `rsync` o descargándolas de nuevo. La auditoría a medias no está en git; si quieres terminarla en vez de empezar de cero, cópiala desde el portátil:
+El código y `data/processed/` llegan con `git clone` (apartado 2); las imágenes, con `scripts/fetch_images.py`. La auditoría a medias no está en git; si quieres terminarla en vez de empezar de cero, cópiala desde el portátil:
 
 ```bash
 rsync -av ~/XAI_project/runs/audit_20261201-144813 USUARIO@SERVIDOR:XAI_project/runs/

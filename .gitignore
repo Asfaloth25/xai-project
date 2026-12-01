@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
-data/images/
+data/images/**/*.jpg
+data/images/**/*.part
 runs/
 *.pt
 models/
