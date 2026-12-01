@@ -1,0 +1,34 @@
+data:
+  animal_splits: data/processed/animal_splits.csv
+  crop:
+    enabled: true
+    margin: 0.15
+    square: true
+  detections: data/processed/detections.csv
+  filter:
+    drop_grayscale: true
+    min_conf: 0.1
+    min_crop_px: 64
+  images: data/images
+  img_size: 128
+  num_workers: 8
+  table: data/processed/zoo_visual.csv
+  val_seen_frac: 0.15
+eval:
+  topk:
+  - 1
+  - 5
+model:
+  backbone: resnet18
+  pretrained: false
+run_name: scratch_resnet18
+seed: 0
+targets: all
+train:
+  amp: true
+  batch_size: 128
+  epochs: 100
+  lr_backbone: 0.002
+  lr_head: 0.002
+  pos_weight: true
+  weight_decay: 0.05

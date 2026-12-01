@@ -1,0 +1,10 @@
+group               n       unseen_top1       unseen_top5        unseen_auc  unseen_top1_gzsl         seen_top1          seen_auc
+r50_crop_e15        3      47.5 +-  0.7      95.7 +-  0.5      85.9 +-  0.2       1.9 +-  0.3      72.2 +-  0.4      99.1 +-  0.0
+r50_crop_e30        3      47.2 +-  0.5      95.4 +-  0.2      85.4 +-  0.3       1.8 +-  0.1      77.0 +-  0.4      99.3 +-  0.0
+r50_full_e15        3      47.0 +-  0.6      96.0 +-  0.3      86.1 +-  0.1       2.0 +-  0.3      72.2 +-  0.7      98.9 +-  0.0
+r50_full_e30        3      46.9 +-  0.6      95.6 +-  0.3      85.6 +-  0.1       1.6 +-  0.1      76.2 +-  0.4      99.1 +-  0.0
+r18_scratch_e100    3      21.7 +-  1.6      64.7 +-  1.3      70.4 +-  0.6       1.3 +-  0.4      29.7 +-  0.5      86.0 +-  0.0
+r18_scratch_e300    3      21.7 +-  0.7      64.5 +-  0.9      69.2 +-  0.1       1.2 +-  0.2      34.7 +-  1.3      86.8 +-  0.3
+
+mean +- std over seeds, last epoch, in %. unseen_top1/top5: ranking among the
+15 val_unseen animals; unseen_top1_gzsl: among all 99 (generalized zero-shot).
