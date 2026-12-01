@@ -33,6 +33,9 @@ def fetch(session, url, dest):
                 tmp.write_bytes(r.content)
                 tmp.rename(dest)
                 return None
+            if r.status_code in (403, 404):
+                return (f"HTTP {r.status_code}: removed from iNaturalist; copy it from a "
+                        "machine that has it, or commit it with `git add -f`")
             err = f"HTTP {r.status_code}"
         except requests.RequestException as e:
             err = str(e)
