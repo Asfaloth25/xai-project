@@ -116,3 +116,33 @@ sbatch scripts/dgx/audit.sbatch
 ```
 
 Los resultados quedan en `runs/audit_<fecha>/`: `flags.csv` (alertas para revisar), `summary.txt` y `sheets/` (mapas de RISE). El progreso se ve con `uv run python -m xai.status` o con `tail -f runs/slurm/xai-audit_<id>.log`.
+
+## 5. Barrido de entrenamientos
+
+`scripts/sweep.py` entrena 6 configuraciones × 3 semillas (18 entrenamientos, unas 2–3 horas en la DGX) y resume la media ± desviación de cada una sobre `val_unseen`. Nunca toca `test_unseen`.
+
+| Grupo | Modelo | Épocas |
+|---|---|---|
+| `r50_crop_e15`, `r50_crop_e30` | ResNet-50 preentrenada, recorte YOLO | 15 / 30 |
+| `r50_full_e15`, `r50_full_e30` | ResNet-50 preentrenada, foto entera | 15 / 30 |
+| `r18_scratch_e100`, `r18_scratch_e300` | ResNet-18 desde cero, 128 px | 100 / 300 |
+
+Si la terminal ya tiene GPU, desde la carpeta del proyecto:
+
+```bash
+nohup uv run python -u scripts/sweep.py > sweep.log 2>&1 &
+```
+
+O por SLURM:
+
+```bash
+sbatch scripts/dgx/sweep.sbatch
+```
+
+Si se corta, el mismo comando lo reanuda: se salta los entrenamientos terminados. Para ver en qué va, `tail -3 sweep.log` muestra qué entrenamiento está haciendo (`[i/18]`) y `uv run python -m xai.status` cuánto le queda a ese entrenamiento.
+
+Al terminar, el resumen queda en `runs/sweep1/summary.txt`. Para subirlo (solo los resúmenes, no los pesos):
+
+```bash
+git add -f runs/sweep1/summary.txt runs/sweep1/runs.csv runs/sweep1/*/metrics.json runs/sweep1/*/config.yaml
+```

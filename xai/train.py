@@ -236,12 +236,26 @@ def main():
     ap.add_argument("--limit", type=int, help="max images per split (smoke tests)")
     ap.add_argument("--final", action="store_true", help="also evaluate test_unseen")
     ap.add_argument("--out", default="runs")
+    ap.add_argument("--seed", type=int, help="overrides `seed` in the config")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a config value, e.g. --set train.lr_head=3e-3 (repeatable)")
+    ap.add_argument("--name", help="exact run directory name (default: <run_name>_<timestamp>)")
     args = ap.parse_args()
 
     cfg = load_config(args.config, ROOT)
     if args.epochs:
         cfg["train"]["epochs"] = args.epochs
-    run_dir = ROOT / args.out / f"{cfg['run_name']}_{time.strftime('%Y%m%d-%H%M%S')}"
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+    for item in args.set:
+        key, _, value = item.partition("=")
+        node, *path = key.split(".")
+        target = cfg
+        for k in [node, *path][:-1]:
+            target = target.setdefault(k, {})
+        target[key.split(".")[-1]] = yaml.safe_load(value)
+    name = args.name or f"{cfg['run_name']}_{time.strftime('%Y%m%d-%H%M%S')}"
+    run_dir = ROOT / args.out / name
     run_dir.mkdir(parents=True)
     yaml.safe_dump(cfg, open(run_dir / "config.yaml", "w"))
     status = Status(run_dir / "status.json", run=run_dir.name, config=args.config)
