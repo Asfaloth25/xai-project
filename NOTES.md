@@ -121,3 +121,18 @@ La partición está en [`animal_splits.csv`](data/processed/animal_splits.csv): 
 - [ ] Inferencia con varios animales por foto (`xai/infer.py`) ya implementada. Falta añadirle los mapas de saliencia.
 - [ ] Scripts de lanzamiento para la DGX (falta saber cómo se accede: SLURM, SSH o contenedores).
 - [ ] Decidir qué hacer con los animales que la tabla no distingue (bass/chub, catfish/stingray, fruitbat/vampire, lark/skua/wren, mink/puma).
+
+## Auditoría de anotaciones (DGX, runs/audit_20261201-171348)
+
+8 pliegues × 4 épocas; 83 animales, 3.195 pares (animal, atributo) comprobables.
+Acuerdo con la tabla 87,2%; 204 alertas (134 possible_missing, 70 possible_wrong).
+
+- Por grupo: 158 visuales, 28 no visuales (Zoo: domestic, predator, eggs… no se ven en la foto → descartar), 18 de contexto.
+- Tasa de alertas visuales por origen: AwA2 9,4% (35 / 17 animales × 22 atributos) vs anotación manual 6,8% (113 / 66 animales × 25).
+- Patrones:
+  - **Color del fondo**: `blue` en 7 peces/crustáceos (agua), `black` en 8 animales (sombras), `orange` de la jirafa con la evidencia RISE en la sabana.
+  - **Atajos de grupo**: pony horns (p = 0,93; RISE en patas y suelo, no en la cabeza), gorilla claws, elephant hooves/horns, scorpion/seasnake eggs (Zoo acierta: vivíparos).
+  - **Partes pequeñas**: chicken red, parakeet/gull yellow, duck green, ladybird spots.
+  - **Fallo claro del modelo**: seasnake stripes (bandas evidentes, p = 0,08).
+  - **Distribución de fotos ≠ animal típico**: termite white (la tabla describe obreras; iNat muestra aladas y soldados oscuros), chicken red (muchas gallinas negras o sedosas).
+  - **Errores probables de la tabla**: raccoon spots = 1 (AwA2), raccoon brown = 0, elephant brown = 0 (barro), pike silver = 0, skua white = 0, gorilla longleg = 1.
