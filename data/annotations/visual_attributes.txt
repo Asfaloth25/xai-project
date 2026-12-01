@@ -1,0 +1,26 @@
+# Atributos visuales de AwA2 añadidos a Zoo (orden de las columnas en la tabla final).
+# Excluidos a propósito: furry/hairless/tail (redundantes con hair/tail de Zoo),
+# flippers (redundante con fins), big/small (dependen de la escala, como catsize),
+# pads y *teeth (casi nunca visibles en una foto).
+black
+white
+blue
+brown
+gray
+orange
+red
+yellow
+patches
+spots
+stripes
+toughskin
+bulbous
+lean
+hands
+hooves
+paws
+claws
+horns
+tusks
+longleg
+longneck

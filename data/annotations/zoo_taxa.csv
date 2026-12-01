@@ -1,0 +1,100 @@
+zoo_name,inat_taxon,captive,note
+aardvark,Orycteropus afer,0,
+antelope,Antilopinae,0,generic: gazelles/blackbuck/springbok
+bass,Dicentrarchus labrax,0,European seabass (silver)
+bear,Ursus arctos,0,brown bear (as annotated)
+boar,Sus scrofa,0,wild boar
+buffalo,Syncerus caffer,0,African buffalo
+calf,Bos taurus,1,domestic cattle; photos mostly adults
+carp,Cyprinus carpio,0,
+catfish,Siluriformes,0,order
+cavy,Cavia porcellus,1,guinea pig
+cheetah,Acinonyx jubatus,0,
+chicken,Gallus gallus,1,
+chub,Squalius cephalus,0,
+clam,Veneridae,0,venus clams
+crab,Brachyura,0,true crabs
+crayfish,Cambaridae,0,
+crow,Corvus,0,genus (crows and ravens)
+deer,Odocoileus virginianus,0,white-tailed deer; avoids overlap with reindeer
+dogfish,Scyliorhinus canicula,0,small-spotted catshark
+dolphin,Tursiops truncatus,0,bottlenose dolphin
+dove,Streptopelia decaocto,0,Eurasian collared dove
+duck,Anas platyrhynchos,0,mallard
+elephant,Elephantidae,0,African and Asian
+flamingo,Phoenicopteridae,0,
+flea,Siphonaptera,0,
+frog,Ranidae,0,true frogs
+fruitbat,Pteropodidae,0,
+giraffe,Giraffa,0,
+gnat,Sciaridae,0,dark-winged fungus gnats
+goat,Capra hircus,1,domestic goat
+gorilla,Gorilla,0,
+gull,Larus,0,
+haddock,Melanogrammus aeglefinus,0,
+hamster,Mesocricetus auratus,1,golden hamster
+hare,Lepus,0,
+hawk,Buteo,0,
+herring,Clupea harengus,0,
+honeybee,Apis mellifera,0,
+housefly,Musca domestica,0,
+kiwi,Apteryx,0,
+ladybird,Coccinella septempunctata,0,seven-spot ladybird
+lark,Alauda arvensis,0,skylark
+leopard,Panthera pardus,0,
+lion,Panthera leo,0,
+lobster,Homarus,0,live colors
+lynx,Lynx,0,genus
+mink,Neogale vison,0,American mink
+mole,Talpidae,0,
+mongoose,Herpestidae,0,
+moth,Noctuidae,0,
+newt,Pleurodelinae,0,
+octopus,Octopus,0,genus
+opossum,Didelphis virginiana,0,
+oryx,Oryx,0,
+ostrich,Struthio camelus,0,
+parakeet,Melopsittacus undulatus,1,budgerigar
+penguin,Spheniscidae,0,
+pheasant,Phasianus colchicus,0,
+pike,Esox lucius,0,
+piranha,Pygocentrus nattereri,0,
+pitviper,Crotalinae,0,
+platypus,Ornithorhynchus anatinus,0,
+polecat,Mustela putorius,0,
+pony,Equus caballus,1,domestic horse
+porpoise,Phocoena phocoena,0,harbour porpoise
+puma,Puma concolor,0,
+pussycat,Felis catus,1,domestic cat
+raccoon,Procyon lotor,0,
+reindeer,Rangifer tarandus,0,
+rhea,Rhea,0,
+scorpion,Scorpiones,0,
+seahorse,Hippocampus,0,
+seal,Phoca vitulina,0,harbour seal (spotted)
+sealion,Zalophus californianus,0,
+seasnake,Laticauda,0,banded sea kraits
+seawasp,Cubozoa,0,box jellyfish
+skimmer,Rynchops niger,0,black skimmer
+skua,Stercorariidae,0,
+slowworm,Anguis fragilis,0,
+slug,Arionidae,0,
+sole,Soleidae,0,
+sparrow,Passer domesticus,0,house sparrow
+squirrel,Sciurus,0,
+starfish,Asteroidea,0,
+stingray,Dasyatidae,0,
+swan,Cygnus olor,0,mute swan
+termite,Termitoidae,0,iNat name for Isoptera
+toad,Bufonidae,0,
+tortoise,Testudinidae,0,
+tuatara,Sphenodon punctatus,0,
+tuna,Thunnus,0,
+vampire,Desmodus rotundus,0,common vampire bat
+vole,Microtus,0,
+vulture,Cathartidae,0,New World vultures
+wallaby,Notamacropus rufogriseus,0,red-necked wallaby
+wasp,Vespula,0,yellowjackets
+wolf,Canis lupus,0,wild only (captive excluded)
+worm,Lumbricidae,0,earthworms
+wren,Troglodytes,0,

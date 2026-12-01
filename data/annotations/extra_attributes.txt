@@ -1,0 +1,7 @@
+# Atributos visuales que NO existen en AwA2 (columnas añadidas tras las de AwA2).
+# En filas awa2/awa2_proxy valen 0 salvo que awa2_overrides.csv diga otra cosa;
+# en filas manuales se anotan en zoo_visual_manual.csv como el resto.
+# silver = brillo metálico plateado (peces); gray = gris mate.
+green
+pink
+silver

@@ -1,0 +1,123 @@
+# Notas del proyecto
+
+## Planteamiento actual
+
+Partimos de una imagen. Una CNN preentrenada predice los atributos visuales de [`zoo_visual.csv`](data/processed/zoo_visual.csv). Después se buscan en la tabla las filas más parecidas a esa predicción y se devuelve un top-K de animales. Con métodos de explicabilidad (Grad-CAM y similares) se estudia qué regiones de la imagen pesan en cada atributo.
+
+## Resultados iniciales (01/12/2026, fotos de iNaturalist)
+
+Tras el filtro quedan 4.971 fotos de train, 813 de val_seen, 1.223 de val_unseen y 1.218 de test_unseen; se descarta el 31%. Métricas en `val_unseen` con el mejor `best.pt`. Ojo: la época se elige con val_unseen, así que estas cifras son algo optimistas.
+
+| Modelo | Mejor época | AUC atributos | Top-1 entre los 15 no vistos (azar 6,7%) | Top-5 | Clase | Top-1 entre los 99 |
+|---|---|---|---|---|---|---|
+| ResNet-18 desde cero | 37/100 | 0,708 | 22,7% | 63,6% | 51% | 1,2% |
+| ResNet-50 preentrenada (IN-1k) | 4/15 | 0,854 | 49,4% | 95,5% | 85% | 3,8% |
+
+- **Indicio de fuga del preentrenamiento:** con la ResNet-50, los animales de val_unseen que son clase de ImageNet-1k aciertan 0,67 frente a 0,43 del resto (+0,24). Con la ResNet-18 desde cero, 0,25 frente a 0,20 (+0,05). Son solo 5 animales, así que es un indicio, no una prueba.
+- **Atributos no visuales mejor predichos que los visuales.** En la ResNet-50, el AUC es 0,93 para los no visuales (milk, eggs…) y 0,82 para los visuales. La red deduce "da leche" reconociendo que es un mamífero. Los peores son `spots` (por debajo de 0,5), `gray`, `yellow` y `patches`: rasgos finos y anotaciones por animal probablemente ruidosas. Esto conecta con la auditoría de anotaciones.
+- **Sesgo hacia los animales vistos.** Al buscar entre los 99, alrededor del 90% de las fotos de animales no vistos se asignan a un animal de train. Es el problema clásico de *generalized zero-shot*; probar a calibrar restando una constante a la puntuación de los animales vistos (*calibrated stacking*).
+- Fallos totales: octopus, raccoon, pony y parakeet.
+- La ResNet-18 desde cero sobreajusta a partir de la época ~40, y la ResNet-50 a partir de la 4.
+
+## Saliencia (Grad-CAM por atributo, val_unseen, ~390 fotos)
+
+Generada con `scripts/saliency_report.py`. **share** = fracción del mapa dentro de la caja del animal; **box** = fracción de la imagen que ocupa la caja; **ratio** = share/box (1 = mapa uniforme). **r** = correlación media entre los mapas de distintos atributos de la misma foto.
+
+| Modelo | Top-1 entre los 15 no vistos | share / box | ratio | r (todos) | r (visual vs no visual) |
+|---|---|---|---|---|---|
+| ResNet-50 preentrenada, recorte | 49% | 0,91 / 0,61 | 1,45 | 0,79 | 0,91 |
+| ResNet-50 preentrenada, foto completa | 48% | 0,71 / 0,29 | 2,1 | 0,84 | 0,94 |
+| ResNet-18 desde cero, recorte | 23% | 0,69 / 0,61 | 1,09 | 0,35 | 0,52 |
+
+- **Preentrenada:** los mapas caen sobre el animal, pero son casi iguales para todos los atributos. Grad-CAM muestra "dónde está el animal", no "dónde está el pelo". Incluso con la foto completa, `aquatic` mira al pez y no al agua (ratio 1,83 frente a 2,1 de media: solo un poco más de contexto).
+- **Desde cero:** los mapas sí cambian entre atributos, pero no se concentran en el animal (ratio aprox. 1). `aquatic` y `toothed` se van al fondo (agua, suelo), lo que sugiere atajos de contexto. Ojo: a 128 px, la última capa da mapas de solo 4×4, muy gruesos.
+- El recorte frente a la foto completa apenas cambia el acierto (49% frente a 48%).
+**Grad-CAM en `layer3`** (`--layer layer3`, mapas 2× más finos; resultados en `saliency/val_unseen_layer3/`):
+
+| Modelo | share / box | ratio | r (todos) | r (visual vs no visual) | Mapas vacíos |
+|---|---|---|---|---|---|
+| ResNet-50, recorte | 0,80 / 0,61 | 1,22–1,33 | **0,30** (antes 0,79) | 0,34 (antes 0,91) | 2% |
+| ResNet-50, foto completa | 0,51–0,62 / 0,29 | 1,34–1,61 | **0,31** (antes 0,84) | 0,34 (antes 0,94) | 1% |
+| ResNet-18 desde cero | 0,69 / 0,61 | 1,07 | 0,22 (antes 0,35) | 0,29 | 3% |
+
+- En `layer3` **los mapas sí son específicos de cada atributo**: la correlación baja de 0,8–0,9 a 0,3. En la última capa la información de los atributos ya está mezclada en "qué animal es".
+- Ejemplos: en el atún, `fins` marca la aleta caudal y `blue` el cuerpo. En el cangrejo de río sobre piedras, **`claws`, `toughskin` y `brown` se van a una lata de refresco cercana**, un atajo que en `layer4` quedaba tapado.
+- Con la foto completa, los atributos no visuales son los más concentrados en el animal (`backbone`, `milk` y `breathes`, con ratio 1,84). Los visuales finos (`longneck`, `blue`, `black`, `longleg`) y `aquatic` (1,08) se reparten mucho más por el fondo.
+- Algunos atributos predichos con p > 0,9 dan un mapa vacío en `layer3` (por ejemplo, `tail` del atún). Su evidencia positiva solo aparece en capas posteriores. Es una limitación de Grad-CAM en capas intermedias.
+- Siguiente paso: una prueba de borrado (*deletion*). Si se tapan las zonas marcadas, ¿baja de verdad la probabilidad del atributo? Así se comprueba qué capa da explicaciones más fieles.
+
+## Fidelidad de los métodos de saliencia (`scripts/deletion_test.py`)
+
+90 fotos de val_unseen y ~350 pares (foto, atributo) por modelo. AUC de p(f)/p(0) para f entre 0 y 50%. Borrado: más bajo es mejor. Inserción: más alto es mejor. Intervalos de confianza del 95% por bootstrap, de ±0,02 aproximadamente.
+
+| Método | Borrado R50-recorte | Borrado R50-completa | Borrado R18 | Inserción R50-recorte | Inserción R50-completa | Inserción R18 |
+|---|---|---|---|---|---|---|
+| RISE (logit centrado) | 0,763 | 0,740 | **0,606** | **0,909** | **0,907** | **1,109** |
+| Integrated Gradients | **0,686** | **0,684** | 0,783 | 0,751 | 0,792 | 0,902 |
+| Grad-CAM layer4 | 0,789 | 0,796 | 0,887 | 0,891 | 0,865 | 0,843 |
+| Grad-CAM layer3 | 0,798 | 0,788 | 0,872 | 0,791 | 0,818 | 0,909 |
+| Grad-CAM++ layer4 | 0,823 | 0,834 | 0,874 | 0,860 | 0,839 | 0,834 |
+| Aleatorio | 0,934 | 0,931 | 0,948 | 0,706 | 0,720 | 0,795 |
+
+- **RISE es el más robusto**: es el primero en inserción en los tres modelos, y en borrado es el primero o el segundo. Necesitó una modificación: usar el logit centrado en vez de la probabilidad, porque las probabilidades están saturadas.
+- **Integrated Gradients** gana en borrado con la ResNet-50, pero queda de los últimos en inserción. Encaja con el sesgo conocido de los mapas por píxel: borrar píxeles sueltos rompe la red de forma artificial.
+- **Grad-CAM layer4** es un término medio barato con la ResNet-50; con la ResNet-18 (mapas de 4×4) es malo. **layer3 no es más fiel que layer4**, aunque sus mapas sean más específicos por atributo.
+- Las pruebas de borrado e inserción favorecen a los métodos de perturbación, como RISE: hay que presentar las dos.
+
+## Pesos de los atributos en la búsqueda (`scripts/matching_variants.py`)
+
+Top-1 entre los 15 animales de val_unseen (azar 6,7%). La calibración y la fiabilidad se ajustan con val_seen.
+
+| Variante | R50-recorte | R50-completa | R18 |
+|---|---|---|---|
+| **Actual** | **0,494** | 0,476 | **0,227** |
+| Rareza (−log frecuencia) | 0,494 | **0,481** | 0,209 |
+| Fiabilidad (Gini en val_seen) | 0,491 | 0,476 | 0,226 |
+| Calibrada (Platt en val_seen) | 0,447 | 0,426 | 0,184 |
+| Calibrada + fiabilidad | 0,450 | 0,432 | 0,177 |
+| Calibrada + rareza | 0,428 | 0,436 | 0,153 |
+
+- **Ninguna variante mejora a la actual.** La de rareza empata con la ResNet-50 y empeora con la ResNet-18.
+- `pos_weight` sí infla los atributos raros: en fotos que no tienen el atributo, la p media de `stripes` es 0,26, la de `green` 0,23 y la de `tusks` 0,09. Pero **corregirlo empeora el resultado**. La calibración ajustada en animales vistos vuelve las probabilidades más tajantes, y en animales no vistos, donde la red se equivoca más, esa seguridad castiga más los errores. La inflación hace de "colchón".
+- Una temperatura global (T entre 0,5 y 5) apenas cambia nada (0,47–0,49).
+- **Conclusión:** el cuello de botella son los errores al predecir los atributos de animales nuevos, no cómo se ponderan. Para mejorar hacen falta mejores datos (ImageNet) o mejores anotaciones (auditoría).
+
+## Ideas pendientes
+
+### Auditar las anotaciones con el propio modelo
+
+**Idea:** comprobar si las anotaciones de la tabla se corresponden con las fotos reales. Por ejemplo, si el modelo marca `orange=1` en casi todas las fotos de pingüino (por el pico o por las manchas del pingüino rey), probablemente la tabla esté mal en esa casilla.
+
+**Problema de circularidad:** las etiquetas son por animal, no por foto. Si el modelo se entrena con fotos de pingüino etiquetadas `orange=0`, aprende a "reconocer pingüino → orange=0" y reproduce el error de la tabla. Para que la auditoría funcione, el modelo no debe haber visto ese animal en entrenamiento:
+
+1. **Dejar un animal fuera:** se entrena con todos los animales menos uno (o con k grupos de animales) y se predicen los atributos de las fotos del animal excluido. Así el modelo solo puede basarse en lo que ve, por ejemplo picos naranjas aprendidos de otras aves.
+2. **Agregar por animal:** se calcula la media de la predicción de cada atributo sobre todas sus fotos y se compara con la tabla. Se marcan las discrepancias fuertes y consistentes (predicción alta con anotación 0, o al revés).
+3. **Distinguir error del dataset de error del modelo con saliencia:**
+   - si el mapa de `orange` en el pingüino cae sobre el pico, el problema probablemente está en la anotación;
+   - si cae sobre el fondo (un atardecer, por ejemplo), es un atajo del modelo y la anotación probablemente está bien.
+4. **Revisión humana** solo de las casillas marcadas, para corregirlas y medir la precisión de la auditoría (qué fracción de las alertas eran errores reales).
+5. **Iterar:** corregir la tabla, reentrenar y repetir, comprobando si el rendimiento del modelo mejora.
+
+**Por qué es interesante:**
+- Usa la explicabilidad para algo práctico: depurar datos.
+- Obliga a definir con precisión qué significa que un rasgo sea "prominente". ¿Un pico naranja pequeño cuenta?
+- Es una buena prueba de las 82 filas que anotó Claude, todavía sin revisar.
+
+**Relacionado:** detección de ruido en etiquetas, por ejemplo *confident learning* (Northcutt et al.) y la librería `cleanlab`. Las referencias están citadas de memoria y hay que comprobarlas.
+
+### Partición por animales
+
+La partición está en [`animal_splits.csv`](data/processed/animal_splits.csv): 68 animales de train, 15 de `val_unseen` y 16 de `test_unseen` (el bolsillo). En `test_unseen` han caído varios animales atípicos (penguin, porpoise, slowworm, toad, seal), lo que conviene para probar la generalización. La auditoría de anotaciones (dejar un animal fuera) se hace solo dentro de `train` y `val_unseen`, **nunca con `test_unseen`**.
+
+### Otras tareas
+
+- [ ] Revisión humana de las anotaciones manuales (`data/annotations/zoo_visual_manual.csv`).
+- [x] Script de descarga de imágenes con licencia desde iNaturalist (`scripts/download_images.py`), con 120 por animal.
+- [ ] Revisar `data/annotations/zoo_taxa.csv`, el taxón elegido para cada animal genérico (frog = Ranidae, crab = Brachyura…).
+- [x] Recorte con YOLO-World (`scripts/detect_animals.py` → `data/processed/detections.csv`). Usa un vocabulario genérico igual para todas las fotos. El filtro (sin animal, recorte diminuto, blanco y negro) se aplica siempre; el recorte se activa o desactiva con `data.crop.enabled`.
+- [ ] Ejecutar `scripts/detect_animals.py` y `scripts/review_detections.py` cuando termine la descarga, y revisar las hojas de recortes de los animales con peor tasa de detección.
+- [ ] El filtro descarta alrededor del 27% de las fotos (rastros, madrigueras, cámaras trampa). Valorar descargar 160 por animal en lugar de 120 (`--per-animal 160` reanuda la descarga).
+- [ ] **Experimento:** entrenar con recorte y sin recorte, y comparar qué atributos dependen del fondo (`aquatic`, `airborne`…).
+- [ ] Inferencia con varios animales por foto (`xai/infer.py`) ya implementada. Falta añadirle los mapas de saliencia.
+- [ ] Scripts de lanzamiento para la DGX (falta saber cómo se accede: SLURM, SSH o contenedores).
+- [ ] Decidir qué hacer con los animales que la tabla no distingue (bass/chub, catfish/stingray, fruitbat/vampire, lark/skua/wren, mink/puma).

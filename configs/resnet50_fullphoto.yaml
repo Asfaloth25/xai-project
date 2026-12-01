@@ -1,0 +1,9 @@
+# Same as base (ResNet-50 pretrained) but on the FULL photo, not the crop.
+# Same filtered images, so it is directly comparable with base.yaml: it lets the
+# saliency maps reach the context (water, sky, ground) for the crop vs no-crop study.
+base: configs/base.yaml
+run_name: resnet50_fullphoto
+
+data:
+  crop:
+    enabled: false

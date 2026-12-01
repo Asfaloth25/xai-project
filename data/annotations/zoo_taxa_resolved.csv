@@ -1,0 +1,100 @@
+zoo_name,inat_taxon,captive,note,taxon_id,matched_name,rank,observations,ok
+aardvark,Orycteropus afer,0,,47062,Orycteropus afer,species,1958,1
+antelope,Antilopinae,0,generic: gazelles/blackbuck/springbok,568847,Antilopinae,subfamily,310474,1
+bass,Dicentrarchus labrax,0,European seabass (silver),99269,Dicentrarchus labrax,species,3648,1
+bear,Ursus arctos,0,brown bear (as annotated),41641,Ursus arctos,species,23255,1
+boar,Sus scrofa,0,wild boar,42134,Sus scrofa,species,75923,1
+buffalo,Syncerus caffer,0,African buffalo,42405,Syncerus caffer,species,16652,1
+calf,Bos taurus,1,domestic cattle; photos mostly adults,74113,Bos taurus,species,60675,1
+carp,Cyprinus carpio,0,,53911,Cyprinus carpio,species,37534,1
+catfish,Siluriformes,0,order,49175,Siluriformes,order,111745,1
+cavy,Cavia porcellus,1,guinea pig,119405,Cavia porcellus,species,5909,1
+cheetah,Acinonyx jubatus,0,,41955,Acinonyx jubatus,species,7876,1
+chicken,Gallus gallus,1,,882,Gallus gallus,species,83831,1
+chub,Squalius cephalus,0,,113003,Squalius cephalus,species,9291,1
+clam,Veneridae,0,venus clams,50588,Veneridae,family,109655,1
+crab,Brachyura,0,true crabs,121639,Brachyura,infraorder,915889,1
+crayfish,Cambaridae,0,,47782,Cambaridae,family,135185,1
+crow,Corvus,0,genus (crows and ravens),7998,Corvus,genus,958933,1
+deer,Odocoileus virginianus,0,white-tailed deer; avoids overlap with reindeer,42223,Odocoileus virginianus,species,441804,1
+dogfish,Scyliorhinus canicula,0,small-spotted catshark,112372,Scyliorhinus canicula,species,5401,1
+dolphin,Tursiops truncatus,0,bottlenose dolphin,41482,Tursiops truncatus,species,26615,1
+dove,Streptopelia decaocto,0,Eurasian collared dove,2969,Streptopelia decaocto,species,182232,1
+duck,Anas platyrhynchos,0,mallard,6930,Anas platyrhynchos,species,999684,1
+elephant,Elephantidae,0,African and Asian,43692,Elephantidae,family,47174,1
+flamingo,Phoenicopteridae,0,,4255,Phoenicopteridae,family,76559,1
+flea,Siphonaptera,0,,83204,Siphonaptera,order,5021,1
+frog,Ranidae,0,true frogs,25473,Ranidae,family,1053153,1
+fruitbat,Pteropodidae,0,,40782,Pteropodidae,family,44533,1
+giraffe,Giraffa,0,,42156,Giraffa,genus,32874,1
+gnat,Sciaridae,0,dark-winged fungus gnats,85259,Sciaridae,family,47915,1
+goat,Capra hircus,1,domestic goat,123070,Capra hircus,species,32165,1
+gorilla,Gorilla,0,,43579,Gorilla,genus,3581,1
+gull,Larus,0,,4343,Larus,genus,1067068,1
+haddock,Melanogrammus aeglefinus,0,,82351,Melanogrammus aeglefinus,species,256,0
+hamster,Mesocricetus auratus,1,golden hamster,44919,Mesocricetus auratus,species,1043,1
+hare,Lepus,0,,43117,Lepus,genus,136318,1
+hawk,Buteo,0,,5179,Buteo,genus,917737,1
+herring,Clupea harengus,0,,97990,Clupea harengus,species,1156,1
+honeybee,Apis mellifera,0,,47219,Apis mellifera,species,767230,1
+housefly,Musca domestica,0,,120156,Musca domestica,species,42764,1
+kiwi,Apteryx,0,,20489,Apteryx,genus,1669,1
+ladybird,Coccinella septempunctata,0,seven-spot ladybird,51702,Coccinella septempunctata,species,316850,1
+lark,Alauda arvensis,0,skylark,7347,Alauda arvensis,species,39459,1
+leopard,Panthera pardus,0,,41963,Panthera pardus,species,15298,1
+lion,Panthera leo,0,,41964,Panthera leo,species,26578,1
+lobster,Homarus,0,live colors,61386,Homarus,genus,6891,1
+lynx,Lynx,0,genus,41973,Lynx,genus,63983,1
+mink,Neogale vison,0,American mink,1264432,Neogale vison,species,27598,1
+mole,Talpidae,0,,46927,Talpidae,family,49778,1
+mongoose,Herpestidae,0,,41893,Herpestidae,family,38611,1
+moth,Noctuidae,0,,48670,Noctuidae,family,4377120,1
+newt,Pleurodelinae,0,,787591,Pleurodelinae,subfamily,329810,1
+octopus,Octopus,0,genus,47456,Octopus,genus,38360,1
+opossum,Didelphis virginiana,0,,42652,Didelphis virginiana,species,79253,1
+oryx,Oryx,0,,42307,Oryx,genus,8079,1
+ostrich,Struthio camelus,0,,20526,Struthio camelus,species,16640,1
+parakeet,Melopsittacus undulatus,1,budgerigar,19339,Melopsittacus undulatus,species,12604,1
+penguin,Spheniscidae,0,,3806,Spheniscidae,family,50398,1
+pheasant,Phasianus colchicus,0,,981,Phasianus colchicus,species,78312,1
+pike,Esox lucius,0,,55387,Esox lucius,species,15878,1
+piranha,Pygocentrus nattereri,0,,120226,Pygocentrus nattereri,species,1390,1
+pitviper,Crotalinae,0,,797576,Crotalinae,subfamily,330633,1
+platypus,Ornithorhynchus anatinus,0,,43236,Ornithorhynchus anatinus,species,5449,1
+polecat,Mustela putorius,0,,41812,Mustela putorius,species,2390,1
+pony,Equus caballus,1,domestic horse,209233,Equus caballus,species,50519,1
+porpoise,Phocoena phocoena,0,harbour porpoise,41440,Phocoena phocoena,species,10887,1
+puma,Puma concolor,0,,42007,Puma concolor,species,18868,1
+pussycat,Felis catus,1,domestic cat,118552,Felis catus,species,205040,1
+raccoon,Procyon lotor,0,,41663,Procyon lotor,species,209901,1
+reindeer,Rangifer tarandus,0,,42199,Rangifer tarandus,species,13285,1
+rhea,Rhea,0,,20511,Rhea,genus,7827,1
+scorpion,Scorpiones,0,,48894,Scorpiones,order,220796,1
+seahorse,Hippocampus,0,,54541,Hippocampus,genus,29663,1
+seal,Phoca vitulina,0,harbour seal (spotted),41708,Phoca vitulina,species,76464,1
+sealion,Zalophus californianus,0,,41740,Zalophus californianus,species,45085,1
+seasnake,Laticauda,0,banded sea kraits,35236,Laticauda,genus,3929,1
+seawasp,Cubozoa,0,box jellyfish,68095,Cubozoa,class,1875,1
+skimmer,Rynchops niger,0,black skimmer,4496,Rynchops niger,species,26412,1
+skua,Stercorariidae,0,,71367,Stercorariidae,family,24441,1
+slowworm,Anguis fragilis,0,,343021,Anguis fragilis,species,49425,1
+slug,Arionidae,0,,47778,Arionidae,family,241923,1
+sole,Soleidae,0,,55397,Soleidae,family,5272,1
+sparrow,Passer domesticus,0,house sparrow,13858,Passer domesticus,species,586114,1
+squirrel,Sciurus,0,,45994,Sciurus,genus,809368,1
+starfish,Asteroidea,0,,47668,Asteroidea,class,361146,1
+stingray,Dasyatidae,0,,47271,Dasyatidae,family,38257,1
+swan,Cygnus olor,0,mute swan,6921,Cygnus olor,species,196333,1
+termite,Termitoidae,0,iNat name for Isoptera,118903,Termitoidae,epifamily,133893,1
+toad,Bufonidae,0,,21359,Bufonidae,family,1002787,1
+tortoise,Testudinidae,0,,40019,Testudinidae,family,138864,1
+tuatara,Sphenodon punctatus,0,,200834,Sphenodon punctatus,species,2800,1
+tuna,Thunnus,0,,69676,Thunnus,genus,3272,1
+vampire,Desmodus rotundus,0,common vampire bat,41168,Desmodus rotundus,species,1485,1
+vole,Microtus,0,,44259,Microtus,genus,30592,1
+vulture,Cathartidae,0,New World vultures,71306,Cathartidae,family,455441,1
+wallaby,Notamacropus rufogriseus,0,red-necked wallaby,1453431,Notamacropus rufogriseus,species,15856,1
+wasp,Vespula,0,yellowjackets,61356,Vespula,genus,231774,1
+wolf,Canis lupus,0,wild only (captive excluded),42048,Canis lupus,species,24500,1
+worm,Lumbricidae,0,earthworms,69758,Lumbricidae,family,126924,1
+wren,Troglodytes,0,,7542,Troglodytes,genus,87602,1

@@ -1,0 +1,44 @@
+# Base configuration. Paths are relative to the project root.
+run_name: resnet50_all
+seed: 0
+
+data:
+  table: data/processed/zoo_visual.csv
+  animal_splits: data/processed/animal_splits.csv
+  images: data/images
+  val_seen_frac: 0.15     # image-level hold-out inside train animals (hash of photo id)
+  img_size: 224
+  num_workers: 8
+  # Detections from scripts/detect_animals.py. The FILTER is always applied, so
+  # crop / no-crop runs use exactly the same images; `crop` only changes the region.
+  detections: data/processed/detections.csv
+  filter:
+    min_conf: 0.1         # drop photos without a confident animal box (tracks, burrows...)
+    min_crop_px: 64       # drop tiny crops (low resolution)
+    drop_grayscale: true  # IR camera traps: color attributes would be wrong
+  crop:
+    enabled: true         # false = full photo (for the crop vs no-crop experiment)
+    margin: 0.15          # enlarge the box by 15% on each side
+    square: true
+
+# Which attributes the network predicts.
+#   all    = every Zoo attribute (except legs) + every added visual attribute
+#   visual = Zoo hair/feathers/fins/tail + added visual attributes
+# `legs` is always predicted as a separate categorical head.
+targets: all
+
+model:
+  backbone: resnet50      # any timm model name
+  pretrained: true
+
+train:
+  epochs: 15
+  batch_size: 64
+  lr_backbone: 1.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 1.0e-4
+  pos_weight: true        # rebalance rare attributes in the BCE loss
+  amp: true
+
+eval:
+  topk: [1, 5]

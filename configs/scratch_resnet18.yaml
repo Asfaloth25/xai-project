@@ -1,0 +1,19 @@
+# ResNet-18 trained from scratch: no pretraining, so "unseen" animals are truly unseen.
+# From scratch needs a higher learning rate for the backbone and many more epochs
+# than fine-tuning; a lower resolution keeps it fast and suits a small network.
+base: configs/base.yaml
+run_name: scratch_resnet18
+
+data:
+  img_size: 128
+
+model:
+  backbone: resnet18      # smaller options in timm: resnet14t, resnet10t
+  pretrained: false
+
+train:
+  epochs: 100
+  batch_size: 128
+  lr_backbone: 2.0e-3     # same as the heads: nothing to preserve
+  lr_head: 2.0e-3
+  weight_decay: 0.05      # stronger regularization against overfitting
