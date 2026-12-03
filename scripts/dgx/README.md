@@ -146,3 +146,27 @@ Al terminar, el resumen queda en `runs/sweep1/summary.txt`. Para subirlo (solo l
 ```bash
 git add -f runs/sweep1/summary.txt runs/sweep1/runs.csv runs/sweep1/*/metrics.json runs/sweep1/*/config.yaml
 ```
+
+## 6. Evaluación final (una sola vez)
+
+`scripts/final_eval.py` evalúa en `test_unseen` (los 16 animales reservados) los modelos del barrido `r50_crop_e15` y `r18_scratch_e100`, con 3 semillas cada uno. No reentrena nada. Antes de tocar el test fija y guarda el γ de cada modelo, elegido en validación, en `runs/final/protocol.json`. Si ya existe `runs/final/results.txt`, se niega a ejecutarse otra vez.
+
+Requisito: haber ejecutado `scripts/export_preds.py runs/sweep1/*/` (apartado 5).
+
+Primero, una comprobación sin tocar el test (usa `val_unseen` en su lugar):
+
+```bash
+uv run python scripts/final_eval.py --dry-run
+```
+
+Si termina sin errores, la evaluación de verdad:
+
+```bash
+uv run python scripts/final_eval.py
+```
+
+Para subir los resultados:
+
+```bash
+git add -f runs/final runs/sweep1/*/preds_last_test_unseen.npz
+```

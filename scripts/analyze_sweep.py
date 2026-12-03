@@ -56,9 +56,8 @@ def row_distance(table, a, b):
     return best
 
 
-def per_animal(table, z):
-    """Top-1 among the 15 val_unseen animals, per animal, plus confusions."""
-    zu = z["val_unseen"]
+def per_animal(table, zu):
+    """Top-1 among the animals present in zu (e.g. the 15 val_unseen), per animal, plus confusions."""
     true = [table.animals[i] for i in zu["a"]]
     cands = sorted(set(true))
     s = score_animals(zu["p"], zu["l"], table, cands)
@@ -74,30 +73,44 @@ def per_animal(table, z):
     return out
 
 
-def gzsl(table, z, n_grid=600):
+def gzsl_curve(table, d_seen, d_unseen, n_grid=600):
+    """Seen/unseen top-1 over all 99 animals for a grid of gammas (calibrated stacking).
+    d_seen: predictions on photos of training animals; d_unseen: photos of held-out
+    animals. gamma is subtracted from the scores of the training animals."""
     seen = np.array([table.animal_split[a] == "train" for a in table.animals])
-    res = {}
-    parts = {}
-    for split in ("val_seen", "val_unseen"):
-        d = z[split]
+    parts = []
+    for d in (d_seen, d_unseen):
         s = score_animals(d["p"], d["l"], table, table.animals)
         s_seen, s_un = np.where(seen, s, -np.inf), np.where(~seen, s, -np.inf)
-        parts[split] = (s_seen.max(1), s_seen.argmax(1), s_un.max(1), s_un.argmax(1), d["a"])
-    # gamma grid spanning every decision change
-    gaps = np.concatenate([bs - bu for bs, _, bu, _, _ in parts.values()])
+        parts.append((s_seen.max(1), s_seen.argmax(1), s_un.max(1), s_un.argmax(1), d["a"]))
+    gaps = np.concatenate([bs - bu for bs, _, bu, _, _ in parts])
     grid = np.sort(np.concatenate([[-np.inf, 0.0, np.inf], np.quantile(gaps, np.linspace(0, 1, n_grid))]))
-    bs, as_, bu, au, t = parts["val_seen"]
-    acc_s = np.array([np.mean((as_ == t) & (bs - g > bu)) for g in grid])
-    bs, as_, bu, au, t = parts["val_unseen"]
-    acc_u = np.array([np.mean((au == t) & (bu >= bs - g)) for g in grid])
-    h = np.where(acc_s + acc_u > 0, 2 * acc_s * acc_u / np.maximum(acc_s + acc_u, 1e-12), 0)
-    i0 = int(np.flatnonzero(grid == 0.0)[0])
-    ib = int(h.argmax())
-    order = np.argsort(acc_u)
-    ausuc = float(np.trapezoid(acc_s[order], acc_u[order]))
-    res.update(s0=acc_s[i0], u0=acc_u[i0], h0=h[i0], gamma=grid[ib], s=acc_s[ib], u=acc_u[ib],
-               h=h[ib], ausuc=ausuc)
-    return res
+
+    def accs(g):
+        bs, as_, bu, _, t = parts[0]
+        acc_s = np.mean((as_ == t) & (bs - g > bu))
+        bs, _, bu, au, t = parts[1]
+        acc_u = np.mean((au == t) & (bu >= bs - g))
+        return acc_s, acc_u
+
+    return grid, accs
+
+
+def h_mean(s, u):
+    return 2 * s * u / (s + u) if s + u > 0 else 0.0
+
+
+def gzsl(table, d_seen, d_unseen, gamma=None):
+    """gamma=None: choose the gamma that maximises H (validation). Else use it as given."""
+    grid, accs = gzsl_curve(table, d_seen, d_unseen)
+    curve = np.array([accs(g) for g in grid])
+    h = np.array([h_mean(s, u) for s, u in curve])
+    order = np.argsort(curve[:, 1])
+    ausuc = float(np.trapezoid(curve[order, 0], curve[order, 1]))
+    s0, u0 = accs(0.0)
+    g = float(grid[int(h.argmax())]) if gamma is None else gamma
+    s, u = accs(g)
+    return dict(s0=s0, u0=u0, h0=h_mean(s0, u0), gamma=g, s=s, u=u, h=h_mean(s, u), ausuc=ausuc)
 
 
 def bootstrap(acc_by_animal, n_by_animal):
@@ -133,8 +146,8 @@ def main():
         per_seed, gz = [], []
         for r in rdirs:
             table, z = load_run(r)
-            per_seed.append(per_animal(table, z))
-            gz.append(gzsl(table, z))
+            per_seed.append(per_animal(table, z["val_unseen"]))
+            gz.append(gzsl(table, z["val_seen"], z["val_unseen"]))
         animals = sorted(per_seed[0])
         n = {a: per_seed[0][a]["n"] for a in animals}
         acc = {a: np.mean([ps[a]["correct"] / ps[a]["n"] for ps in per_seed]) for a in animals}

@@ -23,8 +23,8 @@ from xai.train import predict  # noqa: E402
 SPLITS = ["val_seen", "val_unseen"]
 
 
-def export(run_dir, device):
-    outs = {s: run_dir / f"preds_last_{s}.npz" for s in SPLITS}
+def export(run_dir, device, splits=SPLITS):
+    outs = {s: run_dir / f"preds_last_{s}.npz" for s in splits}
     if all(o.exists() for o in outs.values()):
         return "skipped"
     ck = torch.load(run_dir / "model.pt", map_location="cpu", weights_only=False)
