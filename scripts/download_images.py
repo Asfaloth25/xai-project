@@ -22,6 +22,7 @@ import csv
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,6 +36,19 @@ LICENSES = ["cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"]
 META_FIELDS = ["animal_name", "file", "photo_id", "observation_id", "taxon_name",
                "quality_grade", "captive", "license", "attribution", "observer", "url"]
 MAX_PAGES = 15
+WORKERS = 8  # parallel photo downloads
+
+
+def try_download(url, dest):
+    for attempt in range(3):
+        try:
+            inat.download(url, dest)
+            return True
+        except Exception as e:  # noqa: BLE001 - skip broken photos, keep going
+            err = e
+            time.sleep(2 * (attempt + 1))
+    print(f"  skip {url}: {err}")
+    return False
 
 
 def load_meta(path):
@@ -66,8 +80,11 @@ def fetch_animal(t, per_animal, max_per_user, size):
         if not results:
             break
         id_below = results[-1]["id"]
+        # Choose this page's photos (same rules as before), then download them in parallel:
+        # the photos are on the iNaturalist open-data S3 bucket, not the rate-limited API.
+        chosen = []
         for obs in results:
-            if len(meta) >= per_animal:
+            if len(meta) + len(chosen) >= per_animal:
                 break
             oid, user = str(obs["id"]), obs["user"]["login"]
             if oid in have_obs or per_user[user] >= max_per_user:
@@ -77,20 +94,19 @@ def fetch_animal(t, per_animal, max_per_user, size):
             if photo is None:
                 continue
             url = photo["url"].replace("/square.", f"/{size}.")
-            fname = f"{photo['id']}.jpg"
-            try:
-                inat.download(url, out_dir / fname)
-            except Exception as e:  # noqa: BLE001 - skip broken photos, keep going
-                print(f"  skip {url}: {e}")
-                continue
-            time.sleep(0.2)
-            meta.append(dict(animal_name=name, file=fname, photo_id=photo["id"],
-                             observation_id=oid, taxon_name=obs["taxon"]["name"],
-                             quality_grade=obs["quality_grade"], captive=obs.get("captive", ""),
-                             license=photo["license_code"], attribution=photo.get("attribution", ""),
-                             observer=user, url=url))
+            chosen.append((obs, photo, url))
             have_obs.add(oid)
             per_user[user] += 1
+        with ThreadPoolExecutor(WORKERS) as pool:
+            ok = list(pool.map(lambda c: try_download(c[2], out_dir / f"{c[1]['id']}.jpg"), chosen))
+        for (obs, photo, url), good in zip(chosen, ok):
+            if not good:
+                continue
+            meta.append(dict(animal_name=name, file=f"{photo['id']}.jpg", photo_id=photo["id"],
+                             observation_id=str(obs["id"]), taxon_name=obs["taxon"]["name"],
+                             quality_grade=obs["quality_grade"], captive=obs.get("captive", ""),
+                             license=photo["license_code"], attribution=photo.get("attribution", ""),
+                             observer=obs["user"]["login"], url=url))
 
     with open(meta_path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=META_FIELDS)

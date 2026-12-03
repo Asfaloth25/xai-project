@@ -170,3 +170,61 @@ Para subir los resultados:
 ```bash
 git add -f runs/final runs/sweep1/*/preds_last_test_unseen.npz
 ```
+
+## 7. Ampliación: más animales de entrenamiento (sweep2)
+
+Las tablas ampliadas (`data/processed/zoo_visual_{150,300,68llm}.csv`) ya están en el repositorio. Solo faltan las fotos de las 231 especies nuevas, y se descargan directamente en la DGX: unos 8 s por especie en paralelo, alrededor de 30 min en total. Se puede reanudar si se corta.
+
+```bash
+git pull
+```
+
+```bash
+uv sync
+```
+
+```bash
+uv run python scripts/download_images.py --new
+```
+
+Detección de animales en las fotos nuevas. Reanuda: solo procesa las que faltan en `detections.csv`.
+
+```bash
+uv run python scripts/detect_animals.py
+```
+
+Barrido: 6 grupos (ResNet-50 y ResNet-18 con las tablas 68llm, 150 y 300) × 3 semillas.
+
+```bash
+nohup uv run python -u scripts/sweep.py --sweep sweep2 > sweep2.log 2>&1 &
+```
+
+Progreso y tiempo restante:
+
+```bash
+uv run python scripts/sweep.py --sweep sweep2 --summary-only
+```
+
+Al terminar, predicciones y análisis:
+
+```bash
+uv run python scripts/export_preds.py runs/sweep2/*/
+```
+
+```bash
+uv run python scripts/analyze_sweep.py runs/sweep2/*/
+```
+
+Para subir las fotos nuevas (solo los `meta.csv`), las detecciones y los resultados:
+
+```bash
+git add data/images/*/meta.csv data/processed/detections.csv
+```
+
+```bash
+git add -f runs/sweep2/summary.txt runs/sweep2/runs.csv runs/sweep2/analysis.txt runs/sweep2/per_animal.csv runs/sweep2/*/metrics.json runs/sweep2/*/config.yaml runs/sweep2/*/preds_last_val_*.npz
+```
+
+```bash
+git commit -m "sweep2: fotos de las especies nuevas, detecciones y resultados" && git push
+```
