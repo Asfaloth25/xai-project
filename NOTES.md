@@ -183,3 +183,12 @@ Protocolo fijado antes (`runs/final/protocol.json`, commit 8509d44): modelos r50
 - **La fuga por ImageNet no se confirma**: en test los 3 animales de ImageNet-1k aciertan *menos* que el resto, con los dos modelos. Con 3 animales (y 5 en validación, donde salía lo contrario) no se puede concluir nada; cavy y penguin son difíciles para ambos.
 - γ* transfiere solo en parte: la H en test (27,7) es bastante menor que en validación (44,1). Además, el acierto con vistos se mide en las mismas fotos de val_seen con las que se eligió γ*, así que es algo optimista.
 - Fallos: seal (0,5%, → porpoise), clam (0,6%), seawasp (5,1%), penguin (12,8%), aardvark (17,9%, → lynx). Solo seal→porpoise y aardvark→lynx son la fila más parecida de la tabla; Spearman(acierto, distancia) = 0,30 (p = 0,25) y 0,07 (p = 0,78): de nuevo la tabla no explica los fallos.
+
+## Ampliación: anotación automática con Claude desde Wikipedia (`scripts/annotate_wikipedia.py`)
+
+Claude Opus 5.5 (lote, effort medium) lee el artículo de Wikipedia de cada animal y devuelve los 41 atributos + patas, con cita del artículo cuando la hay. Validación sobre los 99 animales de Zoo (`scripts/compare_llm_annotations.py`, `data/annotations/llm/zoo_agreement.txt`):
+
+- Acuerdo global 93,1% (κ 0,83); atributos de Zoo 96,3% (κ 0,92); visuales 91,2% (κ 0,71); patas 94,9%.
+- Frente a AwA2 (referencia humana independiente): 88,5% (κ 0,73). Frente a las filas manuales: 91,7%, pero **esas filas también las anotó Claude**, así que no es una comparación independiente.
+- Claude marca más colores y rasgos que la tabla: white 29→46, black 31→45, claws 28→49, bulbous 17→35, orange 4→15, stripes 5→16.
+- Coste del lote de 99 animales: unos 4 $.

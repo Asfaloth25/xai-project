@@ -1,0 +1,219 @@
+animal,attribute,table,claude,table_source,claude_source,quote
+aardvark,bulbous,0,1,manual,article,Its body is stout with a prominently arched back
+aardvark,pink,0,1,manual,knowledge,
+antelope,black,0,1,AwA2,knowledge,
+antelope,stripes,0,1,AwA2,knowledge,
+antelope,toughskin,1,0,AwA2,knowledge,
+bass,white,0,1,manual,knowledge,
+bass,gray,0,1,manual,article,Individuals are silvery grey and sometimes a dark-bluish color on the back.
+bass,lean,0,1,manual,knowledge,
+boar,gray,0,1,manual,knowledge,
+calf,spots,1,0,AwA2,knowledge,
+carp,toughskin,0,1,manual,article,"Its body is adorned with large, conspicuous scales that are very shiny."
+carp,bulbous,0,1,manual,article,The carp has a robust build
+catfish,white,0,1,manual,knowledge,
+cavy,orange,0,1,manual,knowledge,
+cavy,claws,0,1,manual,article,"well-developed with hair, teeth, claws, and partial eyesight"
+cheetah,white,0,1,manual,article,"The chin, throat and underparts of the legs and the belly are white and devoid of markings."
+cheetah,stripes,0,1,manual,article,the final third is marked with four to six dark rings or stripes
+chicken,black,0,1,manual,article,while others have red with black tails
+chicken,white,1,0,manual,knowledge,
+chicken,orange,0,1,manual,knowledge,
+chicken,yellow,0,1,manual,article,some have golden yellow covert feathers from the neck to the lower back
+chicken,patches,0,1,manual,knowledge,
+chicken,bulbous,0,1,manual,knowledge,
+chicken,claws,0,1,manual,knowledge,
+chicken,green,0,1,manual,article,greenish-black tail feathers
+chub,black,0,1,manual,article,edged with narrow bands of black across the back
+chub,brown,0,1,manual,article,covered in large greenish-brown scales
+chub,orange,0,1,manual,article,all the other fins are orange-red
+chub,yellow,0,1,manual,article,paling to golden on the flanks
+chub,bulbous,0,1,manual,article,It is a stocky fish with a large rounded head.
+chub,green,0,1,manual,article,covered in large greenish-brown scales
+clam,brown,0,1,manual,knowledge,
+clam,bulbous,0,1,manual,article,Venerids have rounded or oval solid shells
+crab,orange,0,1,manual,knowledge,
+crab,bulbous,0,1,manual,article,"The evolution of crabs is characterized by an increasingly robust body, and a reduction in the abdomen."
+crow,claws,0,1,manual,knowledge,
+deer,white,0,1,AwA2,article,The white-tailed deer can be recognized by the characteristic white underside to its tail.
+deer,gray,0,1,AwA2,article,turns to a grey-brown throughout the fall and winter
+deer,spots,1,0,AwA2,article,Fawns lose their spots during the first summer
+deer,longneck,1,0,AwA2,knowledge,
+dogfish,white,0,1,manual,article,The underside is a light greyish white.
+dogfish,gray,0,1,manual,article,The upper side of the body is greyish brown with dark brown spots.
+dolphin,blue,1,0,AwA2,knowledge,
+dolphin,toughskin,1,0,AwA2,knowledge,
+dolphin,bulbous,0,1,AwA2,knowledge,
+dolphin,lean,1,0,AwA2,knowledge,
+dove,black,0,1,manual,article,has a black half-collar edged with white on its nape
+dove,white,1,0,manual,knowledge,
+dove,brown,0,1,manual,article,It is grey-buff to pinkish-grey
+duck,black,0,1,manual,article,"The rear of the male is black, with white-bordered dark tail feathers."
+duck,yellow,1,0,manual,knowledge,
+duck,bulbous,0,1,manual,knowledge,
+flamingo,black,0,1,manual,knowledge,
+flamingo,red,0,1,manual,article,American flamingos are a brighter red because of the abundant beta carotene in their diets
+flea,lean,0,1,manual,article,"have bodies that are ""flattened"" sideways or narrow"
+flea,claws,0,1,manual,article,Flea legs end in strong claws that are adapted to grasp a host.
+flea,longleg,0,1,manual,article,"Their legs are long, the hind pair well adapted for jumping"
+frog,brown,0,1,manual,knowledge,
+frog,spots,0,1,manual,knowledge,
+frog,longleg,0,1,manual,article,"with large, powerful legs and extensively webbed feet."
+fruitbat,gray,1,0,AwA2,knowledge,
+fruitbat,toughskin,1,0,AwA2,knowledge,
+fruitbat,lean,1,0,AwA2,knowledge,
+giraffe,white,0,1,AwA2,article,"surrounded by light hair, usually white or cream coloured"
+giraffe,toughskin,0,1,AwA2,article,"The skin is mostly gray or tan, and can reach a thickness of 20 mm"
+gnat,gray,0,1,manual,knowledge,
+gnat,longleg,0,1,manual,knowledge,
+goat,black,0,1,manual,knowledge,
+goat,patches,0,1,manual,knowledge,
+gorilla,gray,0,1,AwA2,article,The colouration of the pelage varies from dull grey to black.
+gorilla,toughskin,1,0,AwA2,knowledge,
+gull,black,0,1,manual,article,"often with black markings with white spots (""mirrors"") on their wingtips"
+gull,yellow,1,0,manual,knowledge,
+gull,patches,1,0,manual,knowledge,
+gull,claws,0,1,manual,knowledge,
+haddock,black,0,1,manual,article,varies in colour from dark grey brown to nearly black
+haddock,brown,0,1,manual,article,varies in colour from dark grey brown to nearly black
+haddock,patches,0,1,manual,article,"a distinctive oval black blotch or 'thumbprint', sometimes called the ""Devil's thumbprint"""
+haddock,stripes,0,1,manual,article,It has a distinctive black lateral line contrasting with the whitish background colour
+haddock,lean,0,1,manual,article,"The haddock has the elongated, tapering body shape typical of members of the cod family."
+haddock,silver,0,1,manual,article,the lower part of the body is dull silvery white
+hamster,black,1,0,AwA2,knowledge,
+hamster,gray,1,0,AwA2,knowledge,
+hamster,orange,0,1,AwA2,knowledge,
+hamster,yellow,0,1,AwA2,article,"named it Cricetus auratus or the ""golden hamster"""
+hare,white,0,1,manual,knowledge,
+hare,claws,0,1,manual,knowledge,
+hare,longleg,0,1,manual,article,"Most are fast runners with long, powerful hind legs"
+hawk,bulbous,0,1,manual,article,"medium to fairly large, wide-ranging raptors with a robust body and broad wings"
+herring,white,0,1,manual,knowledge,
+herring,green,0,1,manual,knowledge,
+honeybee,brown,0,1,manual,knowledge,
+honeybee,orange,0,1,manual,knowledge,
+honeybee,claws,0,1,manual,article,The pollinia may also stick to the bee's tarsal claws
+housefly,stripes,0,1,manual,article,"four dark, longitudinal bands of even width on the dorsal surface"
+housefly,claws,0,1,manual,article,At the end of each leg is a pair of claws
+kiwi,claws,0,1,manual,knowledge,
+ladybird,orange,0,1,manual,article,with orange-red elytra (forewings) and seven black spots on the elytra.
+lark,white,0,1,manual,article,has a buff-white belly.
+lark,gray,0,1,manual,article,It is streaked greyish-brown above and on the breast
+lark,stripes,0,1,manual,article,It is streaked greyish-brown above and on the breast
+lark,claws,0,1,manual,knowledge,
+leopard,white,0,1,AwA2,article,Its underbelly is white and its ringed tail is shorter than its body.
+leopard,patches,1,0,AwA2,knowledge,
+leopard,longleg,1,0,AwA2,article,"The leopard is a slender and muscular cat, with relatively short limbs and a broad head."
+lion,bulbous,1,0,AwA2,knowledge,
+lion,lean,1,0,AwA2,knowledge,
+lobster,green,0,1,manual,knowledge,
+lynx,white,0,1,manual,article,"All species of lynx have white fur on their chests, bellies and on the insides of their legs"
+lynx,yellow,0,1,manual,article,Body colour varies from medium brown to goldish to beige-white
+lynx,longleg,0,1,manual,knowledge,
+mink,black,0,1,manual,article,often approaching black on the spine
+mole,brown,1,0,AwA2,knowledge,
+mole,lean,1,0,AwA2,knowledge,
+mole,pink,0,1,manual,knowledge,
+newt,black,0,1,manual,knowledge,
+newt,green,0,1,manual,knowledge,
+octopus,orange,0,1,manual,knowledge,
+opossum,black,0,1,manual,knowledge,
+opossum,brown,0,1,manual,article,Their coats are a dull grayish brown
+opossum,patches,1,0,manual,knowledge,
+opossum,hands,0,1,manual,article,"opposable, clawless thumbs on their rear limbs"
+opossum,pink,0,1,manual,knowledge,
+oryx,gray,0,1,manual,knowledge,
+oryx,stripes,0,1,manual,knowledge,
+oryx,lean,1,0,manual,knowledge,
+ostrich,bulbous,0,1,manual,knowledge,
+ostrich,claws,0,1,manual,article,"common ostriches deliver slashing kicks with their powerful feet, armed with long claws"
+ostrich,pink,0,1,manual,article,"The skin of the female's neck and thighs is pinkish-grey, while the male's is grey or pink dependent on subspecies."
+parakeet,blue,0,1,manual,article,The tail is cobalt
+parakeet,patches,1,0,manual,knowledge,
+parakeet,stripes,0,1,manual,article,"The species name undulatus is Latin for ""undulated"" or ""wave-patterned""."
+parakeet,claws,0,1,manual,knowledge,
+penguin,claws,0,1,manual,knowledge,
+pheasant,black,0,1,manual,article,black-barred markings are common on the tail
+pheasant,white,0,1,manual,article,The wing coverage is white or cream and black-barred markings are common on the tail.
+pheasant,yellow,0,1,manual,article,barred bright gold or fiery copper-red and chestnut-brown plumage
+pheasant,patches,1,0,manual,knowledge,
+pheasant,spots,0,1,manual,knowledge,
+pheasant,stripes,0,1,manual,article,black-barred markings are common on the tail
+pheasant,bulbous,0,1,manual,knowledge,
+pheasant,claws,0,1,manual,knowledge,
+pheasant,green,0,1,manual,article,The head is an iridescent bottle green with blue/purple hues
+pike,white,0,1,manual,article,"Northern pike are most often olive green, shading from yellow to white along the belly."
+pike,brown,1,0,manual,knowledge,
+pike,yellow,0,1,manual,article,"Northern pike are most often olive green, shading from yellow to white along the belly."
+piranha,gray,0,1,manual,article,The rest of the body is often grey with silver-flecked scales.
+piranha,orange,0,1,manual,article,The pectoral and pelvic fins may vary from red to orange.
+piranha,patches,1,0,manual,knowledge,
+piranha,bulbous,0,1,manual,article,"They are characterized by deep, lateral compressed bodies"
+pitviper,black,0,1,manual,knowledge,
+pony,gray,1,0,AwA2,knowledge,
+pony,patches,1,0,AwA2,knowledge,
+pony,toughskin,1,0,AwA2,knowledge,
+pony,lean,1,0,AwA2,knowledge,
+porpoise,toughskin,1,0,manual,knowledge,
+porpoise,bulbous,0,1,manual,article,"The body is robust, and the animal is at its maximum girth just in front of its triangular dorsal fin."
+puma,white,0,1,manual,knowledge,
+pussycat,white,0,1,manual,knowledge,
+pussycat,orange,0,1,manual,knowledge,
+pussycat,patches,0,1,manual,knowledge,
+raccoon,brown,0,1,AwA2,article,"are usually colored in shades of gray and, to a lesser extent, brown."
+raccoon,bulbous,0,1,AwA2,article,raccoons have short legs compared to their compact torso
+raccoon,hands,0,1,AwA2,article,its extremely dexterous front paws
+reindeer,longleg,1,0,manual,article,short legs and other adaptations for running long distances
+rhea,white,0,1,manual,knowledge,
+rhea,claws,0,1,manual,knowledge,
+scorpion,yellow,0,1,manual,knowledge,
+seahorse,yellow,0,1,manual,knowledge,
+seal,black,1,0,AwA2,knowledge,
+seal,toughskin,1,0,AwA2,knowledge,
+seal,bulbous,0,1,AwA2,knowledge,
+seal,claws,0,1,AwA2,knowledge,
+sealion,toughskin,1,0,manual,knowledge,
+sealion,lean,0,1,manual,article,Although the species has a slender build
+seasnake,white,1,0,manual,knowledge,
+seasnake,blue,0,1,manual,knowledge,
+seasnake,gray,0,1,manual,knowledge,
+seasnake,toughskin,1,0,manual,knowledge,
+seawasp,white,1,0,manual,knowledge,
+skimmer,lean,0,1,manual,knowledge,
+skua,white,0,1,manual,article,often with white markings on the wings
+skua,gray,0,1,manual,article,typically with grey or brown plumage
+skua,claws,0,1,manual,article,webbed feet with sharp claws
+slowworm,gray,0,1,manual,knowledge,
+slowworm,stripes,0,1,manual,article,The female often has a stripe along the spine and dark sides
+slug,black,0,1,manual,knowledge,
+slug,orange,0,1,manual,knowledge,
+sole,spots,0,1,manual,knowledge,
+sparrow,black,0,1,manual,article,"males have brighter black, white, and brown markings"
+sparrow,white,0,1,manual,article,"The underparts are pale grey or white, as are the cheeks"
+sparrow,patches,0,1,manual,article,"most of the black throat and chest patch, called the ""bib"" or ""badge"""
+sparrow,stripes,0,1,manual,article,"The upper back and mantle are a warm brown, with broad black streaks"
+sparrow,bulbous,0,1,manual,article,"The house sparrow is a compact bird with a full chest and a large, rounded head."
+sparrow,claws,0,1,manual,knowledge,
+squirrel,white,0,1,AwA2,knowledge,
+squirrel,lean,0,1,AwA2,knowledge,
+starfish,red,0,1,manual,article,Many species are brightly coloured in various shades of red or orange
+starfish,toughskin,0,1,manual,article,"The aboral or upper surface may be smooth, granular or spiny, and is covered with overlapping plates."
+swan,bulbous,0,1,manual,knowledge,
+termite,brown,0,1,manual,knowledge,
+tortoise,gray,0,1,manual,knowledge,
+tortoise,claws,0,1,manual,article,"in others, the claws are longer on the females"
+tuatara,spots,0,1,manual,article,"often mottled, and always with white spots"
+tuna,white,0,1,manual,article,shimmering silver-white on the bottom
+tuna,bulbous,0,1,manual,knowledge,
+vampire,black,1,0,AwA2,knowledge,
+vampire,toughskin,1,0,AwA2,knowledge,
+vampire,lean,1,0,AwA2,knowledge,
+wallaby,black,0,1,manual,article,distinguished by their black nose and paws
+wallaby,white,0,1,manual,knowledge,
+wallaby,lean,1,0,manual,knowledge,
+wallaby,claws,0,1,manual,knowledge,
+wolf,patches,0,1,AwA2,article,"The wolf's fur is usually mottled white, brown, grey, and black"
+wolf,longleg,0,1,AwA2,article,The wolf's legs are moderately longer than those of other canids
+wren,stripes,0,1,manual,knowledge,
+wren,bulbous,0,1,manual,knowledge,
+wren,claws,0,1,manual,knowledge,
