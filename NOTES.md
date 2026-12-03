@@ -151,3 +151,35 @@ Acuerdo con la tabla 87,2%; 204 alertas (134 possible_missing, 70 possible_wrong
 Solo se corrigen dos errores claros de AwA2, mediante `awa2_overrides.csv`: raccoon spots 1→0 y gorilla longleg 1→0.
 El resto de las alertas visuales (elefante marrón por el barro, termitas aladas, lucio plateado, fondo azul…) se mantienen en la tabla y se presentan en el informe como desajuste foto/anotación y atajos del modelo.
 Los entrenamientos anteriores usan la tabla sin estas dos correcciones; el efecto es mínimo (2 de 4.100 celdas), pero conviene reentrenar antes de la evaluación final.
+
+## Barrido de entrenamientos (`runs/sweep1`, 6 configuraciones × 3 semillas)
+
+Top-1 entre los 15 animales de `val_unseen` (media de 3 semillas, última época) e IC 95% por bootstrap sobre animales (`scripts/analyze_sweep.py`, `runs/sweep1/analysis.txt`):
+
+| Grupo | Top-1 | IC 95% | Top-1 vistos (val_seen) | GZSL H (γ=0 → γ*) |
+|---|---|---|---|---|
+| r50_crop_e15 | 47,5 | [28,0, 68,1] | 72,2 | 3,8 → 44,1 |
+| r50_crop_e30 | 47,2 | [27,4, 67,4] | 77,0 | 3,6 → 45,4 |
+| r50_full_e15 | 47,0 | [28,2, 66,3] | 72,2 | 4,0 → 43,0 |
+| r50_full_e30 | 46,9 | [27,6, 67,3] | 76,2 | 3,0 → 44,2 |
+| r18_scratch_e100 | 21,7 | [12,6, 31,2] | 29,7 | 2,5 → 15,1 |
+| r18_scratch_e300 | 21,7 | [11,6, 32,3] | 34,7 | 2,4 → 16,5 |
+
+- Ni el recorte ni más épocas cambian el acierto con animales nuevos; más épocas solo suben el de los vistos (memorización).
+- La desviación entre semillas (±0,5–1,6) es diminuta frente al IC por animales (±20): la incertidumbre la pone qué animales caen en validación.
+- Calibrated stacking multiplica por ~11 la H del GZSL.
+- La similitud de filas de la tabla **no** explica los fallos: Spearman(acierto, distancia a la fila más parecida) entre −0,07 y −0,36, nunca significativo. Excepción: tuna/herring (2 atributos).
+
+## Evaluación final en `test_unseen` (`runs/final`, una sola vez, 2026-12-03)
+
+Protocolo fijado antes (`runs/final/protocol.json`, commit 8509d44): modelos r50_crop_e15 y r18_scratch_e100 del barrido, 3 semillas, γ* elegido en validación (≈9,2).
+
+| Modelo | Top-1 / 16 (azar 6,2%) | IC 95% animales | Top-5 | ImageNet-1k (cavy, lynx, penguin) / resto | GZSL γ=0: vistos / nuevos / H | GZSL γ*: vistos / nuevos / H |
+|---|---|---|---|---|---|---|
+| ResNet-50 preentrenada | 57,6 ± 1,2 | [38,1, 75,1] | 90,0 | 41,2 / 62,3 | 72,2 / 0,8 / 1,7 | 54,8 / 18,6 / 27,7 |
+| ResNet-18 desde cero | 29,3 ± 1,4 | [16,9, 42,5] | 63,0 | 19,2 / 32,1 | 29,7 / 0,6 / 1,2 | 18,9 / 7,5 / 10,8 |
+
+- El test sale algo mejor que validación (57,6 frente a 47,5), dentro del IC: los 16 animales del test son algo más fáciles.
+- **La fuga por ImageNet no se confirma**: en test los 3 animales de ImageNet-1k aciertan *menos* que el resto, con los dos modelos. Con 3 animales (y 5 en validación, donde salía lo contrario) no se puede concluir nada; cavy y penguin son difíciles para ambos.
+- γ* transfiere solo en parte: la H en test (27,7) es bastante menor que en validación (44,1). Además, el acierto con vistos se mide en las mismas fotos de val_seen con las que se eligió γ*, así que es algo optimista.
+- Fallos: seal (0,5%, → porpoise), clam (0,6%), seawasp (5,1%), penguin (12,8%), aardvark (17,9%, → lynx). Solo seal→porpoise y aardvark→lynx son la fila más parecida de la tabla; Spearman(acierto, distancia) = 0,30 (p = 0,25) y 0,07 (p = 0,78): de nuevo la tabla no explica los fallos.
