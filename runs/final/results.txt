@@ -1,0 +1,53 @@
+Final evaluation on test_unseen (test set)
+git 8509d448e0, 2026-12-03 19:28:04
+
+== r50_crop_e15 (3 seeds, 16 candidate animals, chance top-1 6.2%)
+  top-1 57.6 +- 1.2 (seeds)   95% CI over animals [38.1, 75.1]
+  top-5 90.0 +- 0.7
+  ImageNet-1k animals (cavy, lynx, penguin): 41.2   others: 62.3
+  GZSL gamma=0:            seen 72.2  unseen 0.8  H 1.7
+  GZSL gamma*=9.2 (val):    seen 54.8  unseen 18.6  H 27.7
+  AUSUC 16.3
+  per animal (mean over seeds):
+    calf        97.5%  confused with lynx
+    lynx        96.8%  confused with calf
+    flea        94.3%  confused with seawasp
+    skimmer     93.1%  confused with porpoise
+    toad        89.2%  confused with seawasp
+    porpoise    80.9%  confused with haddock
+    pheasant    78.5%  confused with skimmer
+    haddock     66.4%  confused with dogfish
+    slowworm    30.7%  confused with flea
+    cavy        27.5%  confused with lynx
+    dogfish     21.6%  confused with haddock
+    aardvark    17.9%  confused with lynx
+    penguin     12.8%  confused with slowworm
+    seawasp      5.1%  confused with haddock
+    clam         0.6%  confused with haddock
+    seal         0.5%  confused with porpoise
+
+== r18_scratch_e100 (3 seeds, 16 candidate animals, chance top-1 6.2%)
+  top-1 29.3 +- 1.4 (seeds)   95% CI over animals [16.9, 42.5]
+  top-5 63.0 +- 1.5
+  ImageNet-1k animals (cavy, lynx, penguin): 19.2   others: 32.1
+  GZSL gamma=0:            seen 29.7  unseen 0.6  H 1.2
+  GZSL gamma*=9.1 (val):    seen 18.9  unseen 7.5  H 10.8
+  AUSUC 2.5
+  per animal (mean over seeds):
+    porpoise    72.1%  confused with haddock
+    flea        71.7%  confused with haddock
+    lynx        58.9%  confused with aardvark
+    skimmer     51.3%  confused with porpoise
+    calf        50.6%  confused with aardvark
+    aardvark    35.7%  confused with lynx
+    haddock     24.0%  confused with dogfish
+    toad        23.8%  confused with lynx
+    slowworm    22.7%  confused with flea
+    pheasant    12.5%  confused with lynx
+    dogfish     10.5%  confused with haddock
+    cavy         6.2%  confused with aardvark
+    clam         3.8%  confused with haddock
+    penguin      2.9%  confused with aardvark
+    seawasp      1.0%  confused with haddock
+    seal         0.0%  confused with porpoise
+

@@ -1,0 +1,34 @@
+{
+ "created": "2026-12-03 19:28:04",
+ "git_commit": "8509d448e0e9d0eb8b4caed1ea3a5372dda9a3a6",
+ "test_split": "test_unseen",
+ "groups": [
+  "r50_crop_e15",
+  "r18_scratch_e100"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "runs": {
+  "r50_crop_e15_s0": {
+   "gamma_val": 9.20982465952224
+  },
+  "r50_crop_e15_s1": {
+   "gamma_val": 9.1658746527546
+  },
+  "r50_crop_e15_s2": {
+   "gamma_val": 9.314687224873069
+  },
+  "r18_scratch_e100_s0": {
+   "gamma_val": 9.116333934787868
+  },
+  "r18_scratch_e100_s1": {
+   "gamma_val": 8.980745319594227
+  },
+  "r18_scratch_e100_s2": {
+   "gamma_val": 9.05745354964583
+  }
+ }
+}
