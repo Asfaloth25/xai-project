@@ -111,16 +111,26 @@ La partición está en [`animal_splits.csv`](data/processed/animal_splits.csv): 
 
 ### Otras tareas
 
-- [ ] Revisión humana de las anotaciones manuales (`data/annotations/zoo_visual_manual.csv`).
-- [x] Script de descarga de imágenes con licencia desde iNaturalist (`scripts/download_images.py`), con 120 por animal.
-- [ ] Revisar `data/annotations/zoo_taxa.csv`, el taxón elegido para cada animal genérico (frog = Ranidae, crab = Brachyura…).
-- [x] Recorte con YOLO-World (`scripts/detect_animals.py` → `data/processed/detections.csv`). Usa un vocabulario genérico igual para todas las fotos. El filtro (sin animal, recorte diminuto, blanco y negro) se aplica siempre; el recorte se activa o desactiva con `data.crop.enabled`.
-- [ ] Ejecutar `scripts/detect_animals.py` y `scripts/review_detections.py` cuando termine la descarga, y revisar las hojas de recortes de los animales con peor tasa de detección.
-- [ ] El filtro descarta alrededor del 27% de las fotos (rastros, madrigueras, cámaras trampa). Valorar descargar 160 por animal en lugar de 120 (`--per-animal 160` reanuda la descarga).
-- [ ] **Experimento:** entrenar con recorte y sin recorte, y comparar qué atributos dependen del fondo (`aquatic`, `airborne`…).
-- [ ] Inferencia con varios animales por foto (`xai/infer.py`) ya implementada. Falta añadirle los mapas de saliencia.
-- [ ] Scripts de lanzamiento para la DGX (falta saber cómo se accede: SLURM, SSH o contenedores).
-- [ ] Decidir qué hacer con los animales que la tabla no distingue (bass/chub, catfish/stingray, fruitbat/vampire, lark/skua/wren, mink/puma).
+Hecho:
+- [x] Descarga de fotos con licencia desde iNaturalist (`scripts/download_images.py`), 120 por animal; descarga reproducible en otra máquina con `scripts/fetch_images.py`.
+- [x] Recorte con YOLO-World y filtro (`scripts/detect_animals.py`, `scripts/review_detections.py`).
+- [x] Experimento con y sin recorte: barrido `runs/sweep1`, sin diferencia (47,5 frente a 47,0%).
+- [x] DGX: repositorio privado en GitHub y scripts de lanzamiento (`scripts/dgx/`).
+- [x] Auditoría de anotaciones y correcciones (raccoon spots, gorilla longleg).
+- [x] Barrido de 6 configuraciones × 3 semillas.
+
+Pendiente, por orden:
+1. [ ] Exportar en la DGX las predicciones del barrido (`scripts/export_preds.py`), subirlas y repetir `scripts/analyze_sweep.py` con las 18 ejecuciones.
+2. [ ] Evaluación final en `test_unseen`, **una sola vez**: ResNet-50 con recorte y 15 épocas, y ResNet-18 desde cero con 100 épocas, con 3 semillas cada una; GZSL con el γ* fijado en validación.
+3. [ ] Revisión humana de las anotaciones manuales, empezando por las 113 alertas visuales de la auditoría (`runs/audit_20261201-171348/flags.csv`, columnas `decision` y `comment`).
+4. [ ] Figuras para el informe: ejemplos de saliencia (capas 3 y 4), curvas de borrado e inserción, hojas de RISE de la auditoría y curva seen–unseen del GZSL.
+5. [ ] Redactar el informe.
+
+Opcional:
+- [ ] Revisar `data/annotations/zoo_taxa.csv` (frog = Ranidae, crab = Brachyura…).
+- [ ] Mapas de saliencia en la inferencia con varios animales (`xai/infer.py`).
+- [ ] Animales con filas idénticas en la tabla (bass/chub, catfish/stingray, fruitbat/vampire, lark/skua/wren, mink/puma): son indistinguibles por diseño; explicarlo en el informe o fusionarlos.
+- [ ] ImageNet como fuente de fotos: ya no hace falta, el conjunto de iNaturalist funciona.
 
 ## Auditoría de anotaciones (DGX, runs/audit_20261201-171348)
 
