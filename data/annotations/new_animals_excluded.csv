@@ -1,0 +1,2 @@
+animal_name,scientific_name,reason
+asian_clam,Corbicula fluminea,"different family (Cyrenidae) but visually near-identical to the held-out test animal clam (Veneridae); removed by hand after select_species.py"

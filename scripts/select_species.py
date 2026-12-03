@@ -16,6 +16,7 @@ The order inside each group is shuffled with a fixed seed; the first ones form
 the 150-animal tier (68 + 82 new), all of them the 300-animal tier (68 + 232).
 
 Output: data/annotations/new_animals.csv
+(animals removed by hand afterwards are listed in data/annotations/new_animals_excluded.csv)
 Usage:  uv run python scripts/select_species.py
 """
 import csv

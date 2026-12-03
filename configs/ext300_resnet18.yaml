@@ -1,0 +1,7 @@
+# "More training animals" experiment, ResNet-18 from scratch: table zoo_visual_300.csv.
+base: configs/scratch_resnet18.yaml
+run_name: ext300_resnet18
+
+data:
+  table: data/processed/zoo_visual_300.csv
+  animal_splits: data/processed/animal_splits_300.csv

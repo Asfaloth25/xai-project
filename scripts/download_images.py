@@ -15,6 +15,7 @@ Selection rules:
 Usage:
   uv run python scripts/download_images.py                    # all animals
   uv run python scripts/download_images.py --animals lion duck --per-animal 5
+  uv run python scripts/download_images.py --new                # extra species (select_species.py)
 """
 import argparse
 import csv
@@ -28,6 +29,7 @@ import inat  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TAXA = ROOT / "data" / "annotations" / "zoo_taxa_resolved.csv"
+NEW = ROOT / "data" / "annotations" / "new_animals.csv"
 IMAGES = ROOT / "data" / "images"
 LICENSES = ["cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"]
 META_FIELDS = ["animal_name", "file", "photo_id", "observation_id", "taxon_name",
@@ -104,9 +106,15 @@ def main():
     ap.add_argument("--max-per-user", type=int, default=5)
     ap.add_argument("--size", default="medium", choices=["small", "medium", "large"],
                     help="iNat photo size (medium = 500 px on the long side)")
+    ap.add_argument("--new", action="store_true",
+                    help="the extra species of data/annotations/new_animals.csv instead of the Zoo animals")
     args = ap.parse_args()
 
-    taxa = list(csv.DictReader(open(TAXA)))
+    if args.new:  # wild species only (select_species.py uses captive=false)
+        taxa = [dict(zoo_name=r["animal_name"], taxon_id=r["taxon_id"], captive="0")
+                for r in csv.DictReader(open(NEW))]
+    else:
+        taxa = list(csv.DictReader(open(TAXA)))
     if args.animals:
         unknown = set(args.animals) - {t["zoo_name"] for t in taxa}
         if unknown:

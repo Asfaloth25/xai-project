@@ -1,0 +1,7 @@
+# "More training animals" experiment: table zoo_visual_300.csv (scripts/build_extended_tables.py).
+base: configs/base.yaml
+run_name: ext300_resnet50
+
+data:
+  table: data/processed/zoo_visual_300.csv
+  animal_splits: data/processed/animal_splits_300.csv

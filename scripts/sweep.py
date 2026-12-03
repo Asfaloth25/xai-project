@@ -32,7 +32,15 @@ GRID = {
     "r50_full_e30": ("configs/resnet50_fullphoto.yaml", ["--epochs", "30"]),
     "r18_scratch_e100": ("configs/scratch_resnet18.yaml", ["--epochs", "100"]),
     "r18_scratch_e300": ("configs/scratch_resnet18.yaml", ["--epochs", "300"]),
+    # "More training animals" (runs/sweep2); the 68-animal baselines are r50_crop_e15 / r18_scratch_e100.
+    "r50_ext68llm_e15": ("configs/ext68llm_resnet50.yaml", ["--epochs", "15"]),
+    "r50_ext150_e15": ("configs/ext150_resnet50.yaml", ["--epochs", "15"]),
+    "r50_ext300_e15": ("configs/ext300_resnet50.yaml", ["--epochs", "15"]),
+    "r18_ext68llm_e100": ("configs/ext68llm_resnet18.yaml", ["--epochs", "100"]),
+    "r18_ext150_e100": ("configs/ext150_resnet18.yaml", ["--epochs", "100"]),
+    "r18_ext300_e100": ("configs/ext300_resnet18.yaml", ["--epochs", "100"]),
 }
+EXT_GROUPS = [g for g in GRID if "_ext" in g]
 
 METRICS = [  # (column, split, getter)
     ("unseen_top1", "val_unseen", lambda m: m["topk_split"]["1"]),
@@ -140,13 +148,16 @@ def summarise(sweep_dir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sweep", default="sweep1", help="directory under runs/")
-    ap.add_argument("--groups", nargs="*", default=list(GRID), choices=list(GRID))
+    ap.add_argument("--groups", nargs="*", choices=list(GRID),
+                    help="default: the original 6 groups for sweep1, the ext groups for any other sweep")
     ap.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     ap.add_argument("--summary-only", action="store_true")
     ap.add_argument("extra", nargs=argparse.REMAINDER,
                     help="after `--`: extra args for every xai.train call (e.g. -- --limit 64)")
     args = ap.parse_args()
     extra = [a for a in args.extra if a != "--"]
+    if not args.groups:
+        args.groups = [g for g in GRID if g not in EXT_GROUPS] if args.sweep == "sweep1" else EXT_GROUPS
 
     sweep_dir = ROOT / "runs" / args.sweep
     sweep_dir.mkdir(parents=True, exist_ok=True)
