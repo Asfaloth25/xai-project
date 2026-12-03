@@ -19,13 +19,17 @@ def get(path, **params):
         time.sleep(wait)
     for attempt in range(5):
         _last_call = time.monotonic()
-        r = _session.get(f"{API}/{path}", params=params, timeout=30)
+        try:
+            r = _session.get(f"{API}/{path}", params=params, timeout=30)
+        except (requests.ConnectionError, requests.Timeout):
+            time.sleep(5 * (attempt + 1))
+            continue
         if r.status_code in (429, 500, 502, 503, 504):
             time.sleep(5 * (attempt + 1))
             continue
         r.raise_for_status()
         return r.json()
-    r.raise_for_status()
+    raise RuntimeError(f"iNaturalist API failed 5 times: {path}")
 
 
 def download(url, dest):
