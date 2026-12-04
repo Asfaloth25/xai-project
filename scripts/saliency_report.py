@@ -19,6 +19,7 @@ import argparse
 import csv
 import random
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -79,6 +80,8 @@ def main():
     run_dir = Path(args.run) if Path(args.run).is_absolute() else ROOT / args.run
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    log = lambda msg: print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)  # noqa: E731
+    log(f"device={device}, loading model")
     model, cfg = load_run(run_dir, args.checkpoint, device)
     table = load_table(ROOT, cfg)
     index = index_images(ROOT, cfg, table, report=False)
@@ -89,6 +92,7 @@ def main():
     rgb_tf = T.Compose([T.Resize(int(size * 256 / 224)), T.CenterCrop(size)])
     cam = AttributeCAM(model, args.layer)
     if args.method == "rise":
+        log("building RISE masks")
         from torchvision.transforms.functional import gaussian_blur
         from xai.explainers import Explainers
         ex = Explainers(model, size, device, rise_masks=args.rise_masks, seed=args.seed)
@@ -111,6 +115,7 @@ def main():
         rgbs.append(np.asarray(rgb_tf(crop), dtype=np.float32) / 255)
         main = select_boxes(dets[(animal, path.name)], cfg["data"]["filter"]["min_conf"])[0]
         boxes.append(box_pixels(main, img.width, img.height, reg, size))
+    log("photos loaded")
     X = torch.stack(xs)
     with torch.no_grad():
         probs = torch.cat([torch.sigmoid(model(X[i:i + 64].to(device))[0]).cpu()
@@ -123,7 +128,10 @@ def main():
     (out_dir / "examples").mkdir(parents=True, exist_ok=True)
     rows = []
     cams = {}  # (item, attr) -> map, reused for the examples
+    log("maps per attribute")
     for j, attr in enumerate(table.attributes):
+        if args.method == "rise":
+            log(f"  attribute {j + 1}/{len(table.attributes)} {attr}: {len(rise_maps)} photos with RISE maps")
         sel = [i for i in range(len(items)) if labels[i, j] == 1 and probs[i, j] > 0.5]
         for k in range(0, len(sel), 32):
             chunk = sel[k:k + 32]
