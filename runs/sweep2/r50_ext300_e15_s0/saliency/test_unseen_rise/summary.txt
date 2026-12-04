@@ -1,0 +1,41 @@
+run=r50_ext300_e15_s0 checkpoint=model.pt split=test_unseen method=rise layer=- photos=400
+share = fraction of saliency inside the animal box; box = fraction of the input the box covers
+(a uniform map gives share = box). ratio = share/box (only boxes < 95% of the input).
+Medians [n correct-positive (photo, attribute) pairs].
+
+group visual     share=0.77  box=0.55  ratio=1.35  [1328]
+group context    share=0.73  box=0.53  ratio=1.35  [577]
+group nonvisual  share=0.78  box=0.56  ratio=1.37  [1188]
+
+empty maps (all zero): 0/3093 (0%)
+map similarity between attributes of the same photo (Pearson r, non-empty maps): median=0.47 [397 photos]; visual vs nonvisual pairs median=0.54
+
+  fins         (visual   ) share=0.66  box=0.40  ratio=1.70  [84]
+  aquatic      (context  ) share=0.71  box=0.52  ratio=1.34  [173]
+  catsize      (context  ) share=0.72  box=0.52  ratio=1.35  [136]
+  red          (visual   ) share=0.72  box=0.45  ratio=1.66  [10]
+  horns        (visual   ) share=0.72  box=0.61  ratio=1.16  [25]
+  gray         (visual   ) share=0.73  box=0.48  ratio=1.47  [95]
+  tail         (visual   ) share=0.73  box=0.53  ratio=1.41  [188]
+  hooves       (visual   ) share=0.73  box=0.60  ratio=1.20  [26]
+  white        (visual   ) share=0.73  box=0.55  ratio=1.31  [106]
+  milk         (nonvisual) share=0.74  box=0.55  ratio=1.35  [144]
+  claws        (visual   ) share=0.75  box=0.59  ratio=1.33  [39]
+  airborne     (context  ) share=0.75  box=0.54  ratio=1.41  [46]
+  toothed      (context  ) share=0.75  box=0.56  ratio=1.34  [222]
+  feathers     (visual   ) share=0.76  box=0.53  ratio=1.40  [61]
+  predator     (nonvisual) share=0.76  box=0.52  ratio=1.43  [191]
+  toughskin    (visual   ) share=0.76  box=0.55  ratio=1.35  [137]
+  backbone     (nonvisual) share=0.77  box=0.55  ratio=1.36  [297]
+  bulbous      (visual   ) share=0.78  box=0.62  ratio=1.21  [36]
+  brown        (visual   ) share=0.78  box=0.58  ratio=1.32  [205]
+  paws         (visual   ) share=0.78  box=0.62  ratio=1.23  [45]
+  patches      (visual   ) share=0.80  box=0.55  ratio=1.43  [50]
+  venomous     (nonvisual) share=0.80  box=0.65  ratio=1.15  [22]
+  black        (visual   ) share=0.80  box=0.58  ratio=1.38  [54]
+  hair         (visual   ) share=0.80  box=0.61  ratio=1.30  [118]
+  breathes     (nonvisual) share=0.81  box=0.57  ratio=1.42  [287]
+  lean         (visual   ) share=0.81  box=0.58  ratio=1.41  [32]
+  eggs         (nonvisual) share=0.82  box=0.59  ratio=1.36  [215]
+  domestic     (nonvisual) share=0.82  box=0.65  ratio=1.20  [32]
+  spots        (visual   ) share=0.83  box=0.53  ratio=1.52  [17]
