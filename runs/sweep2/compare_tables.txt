@@ -1,0 +1,17 @@
+val_unseen top-1 among the 15 animals, paired by animal against the original table
+(diff = variant - original, photo-weighted like analyze_sweep; 95% paired bootstrap CI
+ over animals; up/down = animals that improve / get worse; Wilcoxon on per-animal diffs)
+
+ResNet-50: original table (3 seeds) 47.5
+  68llm (Claude labels)   50.3  diff  +2.8 [-8.2, +15.5]  up  7 / down  7  Wilcoxon p = 0.599  (3 seeds)
+    biggest changes: herring -29, raccoon -28, hare -24 | tuna +66, hamster +18, reindeer +13
+  150 animals             57.4  diff  +9.9 [+0.8, +22.5]  up  9 / down  2  Wilcoxon p = 0.048  (3 seeds)
+    biggest changes: pitviper -13, sparrow -8, crayfish -1 | parakeet +68, tuna +28, mole +14
+  300 animals             64.8  diff +17.3 [+5.1, +31.5]  up 12 / down  3  Wilcoxon p = 0.007  (3 seeds)
+    biggest changes: hare -10, crayfish -8, sparrow -3 | hamster +72, parakeet +61, raccoon +33
+
+ResNet-18: original table (3 seeds) 21.7
+  68llm (Claude labels)  (no runs yet)
+  150 animals            (no runs yet)
+  300 animals            (no runs yet)
+

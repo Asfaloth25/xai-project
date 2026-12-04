@@ -192,3 +192,23 @@ Claude Opus 5.5 (lote, effort medium) lee el artículo de Wikipedia de cada anim
 - Frente a AwA2 (referencia humana independiente): 88,5% (κ 0,73). Frente a las filas manuales: 91,7%, pero **esas filas también las anotó Claude**, así que no es una comparación independiente.
 - Claude marca más colores y rasgos que la tabla: white 29→46, black 31→45, claws 28→49, bulbous 17→35, orange 4→15, stripes 5→16.
 - Coste del lote de 99 animales: unos 4 $.
+
+## Más animales de entrenamiento (`runs/sweep2`, 2026-12-04)
+
+231 especies nuevas de iNaturalist (`scripts/select_species.py`), anotadas por Claude, 120 fotos cada una. Tablas: 150 = 68 de Zoo + 82 nuevas; 300 = 68 + 231; 68llm = los mismos 68 de entrenamiento con las etiquetas de Claude (control: cambia solo el anotador). Los 31 animales reservados conservan su fila original en todas las tablas, así que la evaluación es idéntica.
+
+ResNet-50, 15 epochs, 3 semillas, top-1 en val_unseen (15 animales), comparación pareada por animal con la tabla original (`scripts/compare_tables.py`, `runs/sweep2/compare_tables.txt`):
+
+| Tabla | top-1 | diferencia [IC 95% pareado] | mejoran / empeoran | Wilcoxon p |
+|---|---|---|---|---|
+| original (68) | 47,5 | — | — | — |
+| 68llm | 50,3 | +2,8 [−8,2, +15,5] | 7 / 7 | 0,60 |
+| 150 | 57,4 | +9,9 [+0,8, +22,5] | 9 / 2 | 0,048 |
+| 300 | 64,8 | +17,3 [+5,1, +31,5] | 12 / 3 | 0,007 |
+
+- Más animales mejora el ranking de forma monótona; cambiar solo de anotador no tiene efecto claro. La mejora viene de tener más animales, no de las etiquetas de Claude.
+- La AUC media de los atributos no cambia (84,5–84,6, frente a 85,9 con la tabla original). Cada atributo no se predice mejor de media, pero el ranking sí mejora.
+- La mejora se concentra en pocos animales: hamster +72 (en la tabla 300 entran rata, ratón, ardilla y ardilla listada: roedores de otras familias, permitidos por la regla de exclusión por familia), parakeet +61/+68 (no hay loros entre las especies nuevas), raccoon +33. Octopus y pony siguen casi a 0 en todas las tablas.
+- La precisión en los animales vistos baja (72 → 58 en la tabla 300), porque hay que distinguir entre 299 animales en vez de 68. La columna GZSL tampoco es comparable entre tablas.
+- Ya hemos mirado val_unseen muchas veces. La confirmación debe ser una evaluación preregistrada en test_unseen (300 frente a 68), indicando en la memoria que el test ya se usó una vez.
+- Pendiente: los ResNet-18 de sweep2.
