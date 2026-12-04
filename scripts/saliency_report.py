@@ -6,11 +6,14 @@
    (visual / context / nonvisual).
 2. Qualitative: example sheets with the photo and the maps of its top attributes.
 
-Outputs in runs/<run>/saliency/<split>[_layer3]/: inside_box.csv, summary.txt, examples/*.jpg, overview.jpg
+With `--method rise` the maps are RISE (xai/explainers.py, blurred baseline as in
+deletion_test.py), keeping only positive evidence; outputs then go to <split>_rise/.
+
+Outputs in runs/<run>/saliency/<split>[_layer3|_rise]/: inside_box.csv, summary.txt, examples/*.jpg, overview.jpg
 
 Usage:
   uv run python scripts/saliency_report.py runs/<run> [--split val_unseen] [--n-images 400] [--examples 8]
-                                                     [--layer layer3]
+                                                     [--layer layer3] [--method rise]
 """
 import argparse
 import csv
@@ -70,6 +73,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--layer", default="layer4", choices=["layer3", "layer4"],
                     help="ResNet stage for Grad-CAM (layer3 = 2x finer maps)")
+    ap.add_argument("--method", default="gradcam", choices=["gradcam", "rise"])
+    ap.add_argument("--rise-masks", type=int, default=1000)
     args = ap.parse_args()
     run_dir = Path(args.run) if Path(args.run).is_absolute() else ROOT / args.run
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -83,6 +88,14 @@ def main():
     norm_tf = build_transforms(size, d["mean"], d["std"], train=False)
     rgb_tf = T.Compose([T.Resize(int(size * 256 / 224)), T.CenterCrop(size)])
     cam = AttributeCAM(model, args.layer)
+    if args.method == "rise":
+        from torchvision.transforms.functional import gaussian_blur
+        from xai.explainers import Explainers
+        ex = Explainers(model, size, device, rise_masks=args.rise_masks, seed=args.seed)
+        rise_maps = {}
+
+        def cam(xb, j, _chunk=None):  # noqa: F811 - same interface as AttributeCAM
+            return [rise_maps[i][j] for i in _chunk]
 
     items = sample_items(index[args.split], args.n_images, per_animal=max(args.n_images // 15, 5), seed=args.seed)
     print(f"{run_dir.name}: {len(items)} photos from {args.split}")
@@ -105,7 +118,8 @@ def main():
     labels = np.stack([table.rows[a][0][0] for _, a, _ in items])
 
     # 1. Inside-box ratio for true positives, batched per attribute.
-    out_dir = run_dir / "saliency" / (args.split if args.layer == "layer4" else f"{args.split}_{args.layer}")
+    out_dir = run_dir / "saliency" / (f"{args.split}_rise" if args.method == "rise" else
+                                      args.split if args.layer == "layer4" else f"{args.split}_{args.layer}")
     (out_dir / "examples").mkdir(parents=True, exist_ok=True)
     rows = []
     cams = {}  # (item, attr) -> map, reused for the examples
@@ -113,7 +127,16 @@ def main():
         sel = [i for i in range(len(items)) if labels[i, j] == 1 and probs[i, j] > 0.5]
         for k in range(0, len(sel), 32):
             chunk = sel[k:k + 32]
-            maps = cam(X[chunk].to(device), j)
+            if args.method == "rise":
+                for i in chunk:
+                    if i not in rise_maps:  # all attributes at once, positive evidence only
+                        x = X[i]
+                        blurred = gaussian_blur(x, kernel_size=[51, 51], sigma=[size / 10] * 2)
+                        m = np.clip(ex.rise(x, blurred), 0, None)
+                        rise_maps[i] = m / np.maximum(m.max(axis=(1, 2), keepdims=True), 1e-12)
+                maps = cam(None, j, chunk)
+            else:
+                maps = cam(X[chunk].to(device), j)
             for i, m in zip(chunk, maps):
                 cams[(i, j)] = m
                 share, area = inside_box_share(m, boxes[i])
@@ -129,7 +152,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
-    lines = [f"run={run_dir.name} checkpoint={args.checkpoint} split={args.split} layer={args.layer} "
+    lines = [f"run={run_dir.name} checkpoint={args.checkpoint} split={args.split} "
+             f"method={args.method} layer={args.layer if args.method == 'gradcam' else '-'} "
              f"photos={len(items)}",
              "share = fraction of saliency inside the animal box; box = fraction of the input the box covers",
              "(a uniform map gives share = box). ratio = share/box (only boxes < 95% of the input).",

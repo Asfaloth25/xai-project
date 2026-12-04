@@ -9,6 +9,7 @@
   ext_paired.png      more training animals: paired top-1 difference vs the original table, val and test
   ext_per_animal.png  per-animal top-1 on the 16 test animals with each table
   llm_agreement.png   Claude vs table agreement per attribute (99 Zoo animals)
+  intervention.png    test-time intervention: top-1 vs attributes corrected (scripts/intervention.py)
 
 Needs runs/sweep1 (with preds_last_*.npz), runs/final and the earlier saliency runs.
 Usage: uv run python scripts/make_figures.py
@@ -343,6 +344,35 @@ def fig_llm_agreement():
     plt.close(fig)
 
 
+def fig_intervention():
+    curves = {}
+    for r in csv.DictReader(open(ROOT / "runs" / "intervention" / "curves.csv")):
+        curves.setdefault(r["model"], {}).setdefault(r["strategy"], []).append(100 * float(r["top1"]))
+    style = {"decision": (BLUE, "el que más pesa en la decisión"),
+             "uncertainty": (ORANGE, "el más dudoso (p más cerca de 0,5)"),
+             "random": ("#00b894", "al azar")}
+    fig, axes = plt.subplots(1, len(curves), figsize=(8.6, 3.2), sharey=True)
+    for ax, (model, by_s) in zip(axes, curves.items()):
+        for strat, (color, label) in style.items():
+            y = by_s[strat]
+            ax.plot(range(len(y)), y, color=color, lw=2, marker="o", ms=4, mec="white", label=label)
+        ax.text(0.3, by_s["decision"][0] - 2, f"{by_s['decision'][0]:.0f}", va="top", fontsize=8, color=TEXT)
+        for k in (1, 3):
+            ax.text(k - 0.25, by_s["decision"][k] + 1, f"{by_s['decision'][k]:.0f}", ha="right", va="bottom",
+                    fontsize=8, color=TEXT)
+        ax.set_title(model, fontsize=9, color=TEXT)
+        ax.set_xticks(range(0, 11, 2))
+        ax.set_xlabel("atributos corregidos")
+        ax.set_ylim(20, 102)
+    axes[0].set_ylabel("top-1 en test (%)")
+    axes[0].legend(loc="lower center", bbox_to_anchor=(1.6, 1.1), ncol=3, title="atributo que se corrige primero",
+                   title_fontsize=8)
+    fig.text(0.0, -0.08, "Simulación con un usuario que conoce la tabla: cada atributo examinado se fija a su valor real. "
+             "Ranking entre los 16 animales de test, media de 3 semillas.", fontsize=7.5, color=TEXT2)
+    fig.savefig(OUT / "intervention.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fig_results()
@@ -352,6 +382,7 @@ def main():
     fig_ext_paired()
     fig_ext_per_animal()
     fig_llm_agreement()
+    fig_intervention()
     print("written:", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

@@ -229,3 +229,18 @@ Protocolo fijado antes (commit ec5444c). Hipótesis principal: 300 > original. R
 - Conclusión honesta: las tres variantes son iguales o mejores que la tabla original en los dos conjuntos (de +0 a +17), pero con estos datos no se puede separar el efecto de "más animales" del de "etiquetas de Claude".
 - Por animal (test, original → 300): mejoran mucho seawasp 5→63, cavy 27→84, slowworm 31→79, penguin 13→58; empeoran pheasant 78→41 y haddock 66→30, que en 68llm no empeoran (82, 73). Seal sigue a 0. Los ImageNet-1k pasan de 41 a 79 con la tabla 300.
 - GZSL con γ* de validación: H 27,7 (original) → 35,8 (300), 39,1 (68llm).
+
+## Corrección humana de atributos (*test-time intervention*, `scripts/intervention.py`)
+
+Simulación en test_unseen (ranking entre los 16 animales de test, media de 3 semillas). Un usuario examina k atributos de cada foto y los fija a su valor real de la tabla (usuario oráculo: es una cota superior). Orden en que mira los atributos: el que más separa al primer candidato del segundo (diferencia de log-verosimilitud, recalculada tras cada corrección; no necesita conocer el animal real), el más dudoso (p cerca de 0,5) o al azar. `legs` no se corrige. Figura `report/figures/intervention.png`.
+
+| Modelo | k = 0 | k = 1 | k = 3 | k = 5 | k = 5, al azar |
+|---|---|---|---|---|---|
+| ResNet-50, tabla original | 57,6 | 71,4 | 89,0 | 95,3 | 76,8 |
+| ResNet-50, tabla 300 | 66,5 | 83,2 | 92,7 | 97,2 | 82,6 |
+| ResNet-18, tabla original | 29,3 | 38,7 | 57,9 | 72,4 | 49,2 |
+
+- Mirar primero los atributos que deciden la elección es mucho mejor que mirarlos al azar o por incertidumbre: con 3 correcciones, la ResNet-50 pasa del 58% al 89%.
+- Los animales que el modelo casi nunca acierta se recuperan con pocas correcciones: seal 0,5 → 59 (k = 3), clam 0,6 → 88, seawasp 5 → 66.
+- La ResNet-18 necesita muchas más correcciones: sus atributos están peor predichos en general, no solo uno o dos.
+- Es la tercera vez que se usan las predicciones de test, pero aquí no se elige ni ajusta nada.
