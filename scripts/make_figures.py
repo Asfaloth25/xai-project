@@ -6,6 +6,9 @@
   faithfulness.png    deletion / insertion curves (copied from scripts/deletion_test.py)
   saliency_layers.png same photo, Grad-CAM at layer4 vs layer3
   audit_rise.png      two audit RISE sheets (pony horns, sea snake stripes)
+  ext_paired.png      more training animals: paired top-1 difference vs the original table, val and test
+  ext_per_animal.png  per-animal top-1 on the 16 test animals with each table
+  llm_agreement.png   Claude vs table agreement per attribute (99 Zoo animals)
 
 Needs runs/sweep1 (with preds_last_*.npz), runs/final and the earlier saliency runs.
 Usage: uv run python scripts/make_figures.py
@@ -220,12 +223,135 @@ def fig_images():
           ["poni: cuernos (la tabla dice 0)", "serpiente marina: rayas (la tabla dice 1)"])
 
 
+# ---------------------------------------------------------------- 7. more training animals
+EXT_LABEL = {"r50_ext68llm_e15": "68 animales\netiquetas de Claude", "r50_ext150_e15": "150 animales",
+             "r50_ext300_e15": "300 animales"}
+DIFF_RE = r"\s+(?:PRIMARY|secondary)?\s*(r50_ext\w+?)\s+diff\s+([+-][\d.]+)\s+\[([+-][\d.]+), ([+-][\d.]+)\]"
+
+
+def parse_diffs(path, pattern):
+    rows = {}
+    for line in path.read_text().splitlines():
+        m = re.match(pattern, line)
+        if m:
+            rows[m.group(1)] = tuple(float(x) for x in m.groups()[1:])
+    return rows
+
+
+def fig_ext_paired():
+    test = parse_diffs(ROOT / "runs" / "final2" / "results.txt", DIFF_RE)
+    # compare_tables.txt names variants by label; map them back to groups
+    val, label_to_group = {}, {"68llm (Claude labels)": "r50_ext68llm_e15", "150 animals": "r50_ext150_e15",
+                                "300 animals": "r50_ext300_e15"}
+    model = None
+    for line in (ROOT / "runs" / "sweep2" / "compare_tables.txt").read_text().splitlines():
+        if line.startswith("ResNet"):
+            model = line.split(":")[0]
+        m = re.match(r"\s+(.+?)\s{2,}[\d.]+\s+diff\s+([+-][\d.]+)\s+\[([+-][\d.]+), ([+-][\d.]+)\]", line)
+        if m and model == "ResNet-50":
+            val[label_to_group[m.group(1)]] = tuple(float(x) for x in m.groups()[1:])
+    groups = list(EXT_LABEL)
+    fig, ax = plt.subplots(figsize=(6.2, 3.4))
+    ax.axhline(0, color=TEXT2, lw=1)
+    for k, (name, rows, color) in enumerate((("validación (15 animales)", val, BLUE),
+                                             ("test (16 animales)", test, ORANGE))):
+        x = np.arange(len(groups)) + (k - 0.5) * 0.22
+        d = np.array([rows[g][0] for g in groups])
+        lo = np.array([rows[g][1] for g in groups])
+        hi = np.array([rows[g][2] for g in groups])
+        ax.errorbar(x, d, yerr=[d - lo, hi - d], fmt="o", ms=7, color=color, ecolor=color, elinewidth=2,
+                    capsize=0, mec="white", mew=1.5, label=name, zorder=3)
+        for xi, di in zip(x, d):  # validation labels to the left, test labels to the right
+            ax.text(xi + (0.07 if k else -0.07), di, f"{di:+.1f}", va="center",
+                    ha="left" if k else "right", fontsize=8, color=TEXT)
+    ax.set_xticks(np.arange(len(groups)), [EXT_LABEL[g] for g in groups])
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    ax.set_ylabel("diferencia de top-1 frente a\nla tabla original (puntos)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=2)
+    ax.grid(axis="x", visible=False)
+    fig.text(0.0, -0.06, "ResNet-50, 3 semillas. Barras: IC 95% bootstrap pareado por animal. "
+             "El modelo base es la ResNet-50 con la tabla original (68 animales).", fontsize=7.5, color=TEXT2)
+    fig.savefig(OUT / "ext_paired.png")
+    plt.close(fig)
+
+
+def fig_ext_per_animal():
+    from matplotlib.colors import LinearSegmentedColormap
+    acc = {}
+    for r in csv.DictReader(open(ROOT / "runs" / "final2" / "per_animal.csv")):
+        acc.setdefault(r["animal"], {})[r["group"].split()[-1]] = 100 * float(r["acc"])
+    cols = ["r50_crop_e15", *EXT_LABEL]
+    labels = ["original\n(68)", "68, etiquetas\nde Claude", "150\nanimales", "300\nanimales"]
+    animals = sorted(acc, key=lambda a: acc[a]["r50_ext300_e15"] - acc[a]["r50_crop_e15"], reverse=True)
+    m = np.array([[acc[a][c] for c in cols] for a in animals])
+    cmap = LinearSegmentedColormap.from_list("blue", ["#f4f9ff", "#9dc8f7", "#257de0", "#0e3d7e"])
+    fig, ax = plt.subplots(figsize=(4.6, 5.6))
+    im = ax.imshow(m, cmap=cmap, vmin=0, vmax=100, aspect="auto")
+    ax.grid(False)
+    for i in range(m.shape[0]):
+        for j in range(m.shape[1]):
+            ax.text(j, i, f"{m[i, j]:.0f}", ha="center", va="center", fontsize=8,
+                    color="white" if m[i, j] > 55 else TEXT)
+    ax.set_xticks(range(len(cols)), labels, fontsize=8)
+    ax.xaxis.tick_top()
+    ax.set_yticks(range(len(animals)), animals)
+    ax.tick_params(length=0)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_xticks(np.arange(-0.5, len(cols)), minor=True)
+    ax.set_yticks(np.arange(-0.5, len(animals)), minor=True)
+    ax.grid(which="minor", color="white", linewidth=2)
+    ax.tick_params(which="minor", length=0)
+    cb = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03)
+    cb.set_label("top-1 en test (%)")
+    cb.outline.set_visible(False)
+    fig.text(0.0, 0.03, "Ordenados por la ganancia de la tabla 300 sobre la original.\n"
+             "ResNet-50, media de 3 semillas, entre los 16 animales de test.", fontsize=7.5, color=TEXT2)
+    fig.savefig(OUT / "ext_per_animal.png")
+    plt.close(fig)
+
+
+def fig_llm_agreement():
+    from annotate_wikipedia import ZOO_BOOL
+    rows = []
+    text = (ROOT / "data" / "annotations" / "llm" / "zoo_agreement.txt").read_text()
+    for line in text.split("Per attribute", 1)[1].splitlines()[1:]:
+        m = re.match(r"\s+(\w+)\s+([\d.]+)%\s+kappa\s+([-\d.na]+)\s+(\d+) ->\s+(\d+)", line)
+        if m:
+            rows.append((m.group(1), float(m.group(2)), int(m.group(4)), int(m.group(5))))
+    rows.sort(key=lambda r: r[1])
+    fig, ax = plt.subplots(figsize=(6.2, 7.6))
+    y = np.arange(len(rows))
+    colors = [BLUE if r[0] in ZOO_BOOL else ORANGE for r in rows]
+    ax.scatter([r[1] for r in rows], y, s=34, c=colors, edgecolors="white", linewidths=1, zorder=3)
+    for yi, (name, agree, t1, l1) in zip(y, rows):
+        ax.text(agree + 0.8, yi, f"{agree:.0f}%   ({t1}→{l1})", va="center", fontsize=7, color=TEXT2)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=7.5)
+    ax.set_xlim(70, 108)
+    ax.set_xticks(range(70, 101, 5))
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xlabel("acuerdo entre Claude y la tabla (% de los 99 animales)")
+    ax.tick_params(axis="y", length=0)
+    from matplotlib.lines import Line2D
+    dot = dict(marker="o", ls="", ms=7, mec="white")
+    ax.legend(handles=[Line2D([], [], color=BLUE, label="atributo de Zoo (UCI)", **dot),
+                       Line2D([], [], color=ORANGE, label="atributo visual (AwA2 o manual)", **dot)],
+              loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    fig.text(0.0, -0.02, "Entre paréntesis: nº de animales con el atributo en la tabla → según Claude. "
+             "El eje empieza en 70%.", fontsize=7.5, color=TEXT2)
+    fig.savefig(OUT / "llm_agreement.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fig_results()
     fig_gzsl()
     fig_per_animal()
     fig_images()
+    fig_ext_paired()
+    fig_ext_per_animal()
+    fig_llm_agreement()
     print("written:", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
