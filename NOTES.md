@@ -244,3 +244,19 @@ Simulación en test_unseen (ranking entre los 16 animales de test, media de 3 se
 - Los animales que el modelo casi nunca acierta se recuperan con pocas correcciones: seal 0,5 → 59 (k = 3), clam 0,6 → 88, seawasp 5 → 66.
 - La ResNet-18 necesita muchas más correcciones: sus atributos están peor predichos en general, no solo uno o dos.
 - Es la tercera vez que se usan las predicciones de test, pero aquí no se elige ni ajusta nada.
+
+## RISE en test: ¿más animales hacen que el modelo mire al animal? (`saliency/test_unseen_rise`)
+
+RISE (1000 máscaras, fondo difuminado) sobre las 400 fotos de test_unseen, semilla 0 de la ResNet-50 con la tabla original y con la tabla de 300. Para cada par (foto, atributo positivo bien predicho): `share` = fracción de la saliencia dentro de la caja del animal; `ratio` = share / área de la caja (1 = igual que un mapa uniforme).
+
+| Grupo de atributos | share original | share 300 | ratio original | ratio 300 |
+|---|---|---|---|---|
+| visuales | 0,76 | 0,77 | 1,36 | 1,35 |
+| de contexto | 0,74 | 0,73 | 1,38 | 1,35 |
+| no visuales | 0,78 | 0,78 | 1,37 | 1,37 |
+
+- Los dos modelos concentran la saliencia en el animal (ratio ≈ 1,36: un 36% más de lo que tocaría por área), pero en la misma medida. Comparando las mismas fotos (384), la diferencia media de share es −0,0003 (Wilcoxon por foto p = 0,71); por animal, entre −4 y +3 puntos (p = 0,98).
+- Por pares (foto, atributo) sale p < 0,001 con una diferencia mediana de −0,004, pero los atributos de una misma foto no son independientes y la diferencia es despreciable: no se interpreta.
+- Los atributos no visuales (`milk`, `eggs`, `breathes`) se miran igual de dentro del animal que los visuales: el modelo los deduce del aspecto del animal, como se esperaba.
+- Lo único que cambia algo: los mapas de distintos atributos de una misma foto se parecen menos con la tabla 300 (Pearson mediano 0,51 → 0,47; visuales frente a no visuales 0,64 → 0,54). Podría indicar mapas algo más específicos por atributo, pero es una sola semilla y sin intervalo.
+- Conclusión: la mejora de exactitud con más animales (+8,9 en test, no significativa) no viene de mirar más al animal.
