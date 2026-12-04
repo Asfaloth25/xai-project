@@ -228,3 +228,21 @@ git add -f runs/sweep2/summary.txt runs/sweep2/runs.csv runs/sweep2/analysis.txt
 ```bash
 git commit -m "sweep2: fotos de las especies nuevas, detecciones y resultados" && git push
 ```
+
+## 8. Segunda evaluación en test (tabla 300, `runs/final2`)
+
+Evalúa en `test_unseen` los ResNet-50 de sweep2 (tablas 300, 150 y 68llm) y los compara, animal por animal, con el modelo de la tabla original. La hipótesis principal (300 frente a la original) está fijada en `scripts/final_eval.py` antes de mirar el test. No reentrena nada. Primero, la comprobación en seco:
+
+```bash
+uv run python scripts/final_eval.py --eval final2 --dry-run
+```
+
+Luego, la evaluación de verdad, que solo se puede ejecutar una vez:
+
+```bash
+uv run python scripts/final_eval.py --eval final2
+```
+
+```bash
+git add -f runs/final2 runs/sweep2/r50*/preds_last_test_unseen.npz && git commit -m "Segunda evaluación en test: tabla 300" && git push
+```
