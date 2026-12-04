@@ -212,3 +212,20 @@ ResNet-50, 15 epochs, 3 semillas, top-1 en val_unseen (15 animales), comparació
 - La precisión en los animales vistos baja (72 → 58 en la tabla 300), porque hay que distinguir entre 299 animales en vez de 68. La columna GZSL tampoco es comparable entre tablas.
 - Ya hemos mirado val_unseen muchas veces. La confirmación debe ser una evaluación preregistrada en test_unseen (300 frente a 68), indicando en la memoria que el test ya se usó una vez.
 - Pendiente: los ResNet-18 de sweep2.
+
+### Segunda evaluación en test (`runs/final2`, 2026-12-04, segunda vez que se mira test_unseen)
+
+Protocolo fijado antes (commit ec5444c). Hipótesis principal: 300 > original. ResNet-50, 3 semillas, top-1 entre los 16 animales de test, comparación pareada por animal con el modelo de la tabla original:
+
+| Tabla | top-1 test | diferencia [IC 95% pareado] | mejoran / empeoran | Wilcoxon p | (val) |
+|---|---|---|---|---|---|
+| original | 57,6 | — | — | — | 47,5 |
+| 68llm | 67,6 | +10,0 [+2,8, +19,6] | 11 / 1 | 0,002 | +2,8 |
+| 150 | 57,8 | +0,2 [−11,5, +11,2] | 10 / 3 | 0,17 | +9,9 |
+| 300 | 66,5 | +8,9 [−6,3, +25,4] | 9 / 3 | 0,083 | +17,3 |
+
+- **La hipótesis principal no se confirma**: +8,9 puntos, pero el IC incluye el 0.
+- En test, lo que mejora de forma significativa es cambiar de anotador (68llm), justo al revés que en validación. Con 15–16 animales por conjunto, el resultado depende mucho de qué animales tocan.
+- Conclusión honesta: las tres variantes son iguales o mejores que la tabla original en los dos conjuntos (de +0 a +17), pero con estos datos no se puede separar el efecto de "más animales" del de "etiquetas de Claude".
+- Por animal (test, original → 300): mejoran mucho seawasp 5→63, cavy 27→84, slowworm 31→79, penguin 13→58; empeoran pheasant 78→41 y haddock 66→30, que en 68llm no empeoran (82, 73). Seal sigue a 0. Los ImageNet-1k pasan de 41 a 79 con la tabla 300.
+- GZSL con γ* de validación: H 27,7 (original) → 35,8 (300), 39,1 (68llm).
