@@ -90,8 +90,9 @@ def main():
     d = model.backbone.pretrained_cfg
     norm_tf = build_transforms(size, d["mean"], d["std"], train=False)
     rgb_tf = T.Compose([T.Resize(int(size * 256 / 224)), T.CenterCrop(size)])
-    cam = AttributeCAM(model, args.layer)
-    if args.method == "rise":
+    if args.method == "gradcam":  # (its hooks would also store activations during RISE's forward passes)
+        cam = AttributeCAM(model, args.layer)
+    else:
         log("building RISE masks")
         from torchvision.transforms.functional import gaussian_blur
         from xai.explainers import Explainers

@@ -58,11 +58,19 @@ class Explainers:
             xin = x[None].to(self.device) * m + baseline[None].to(self.device) * (1 - m)
             with torch.autocast(self.device.type, enabled=self.device.type == "cuda"):
                 scores.append(self.model(xin)[0].float())            # (b, A) logits
+            self.clear_hooks()
         s = torch.cat(scores)                                          # (N, A)
         s = s - s.mean(0, keepdim=True)
         m = M[:, 0].to(self.device)
         m = m - m.mean(0, keepdim=True)
         return (torch.einsum("na,nhw->ahw", s, m) / len(M)).cpu().numpy()
+
+    def clear_hooks(self):
+        """The Grad-CAM hooks copy the layer activations to CPU on EVERY forward pass and
+        only reset them when a CAM is computed. RISE runs 1000 forward passes per photo,
+        so without this the host memory grows by ~GBs per photo until the process is killed."""
+        for c in (self.cam4.cam, self.cam3.cam, self.campp):
+            c.activations_and_grads.clear()
 
     # ---- Integrated Gradients -------------------------------------------------
     def ig(self, x, baseline, j):
