@@ -1,0 +1,7 @@
+group               n       unseen_top1       unseen_top5        unseen_auc  unseen_top1_gzsl         seen_top1          seen_auc
+r50_ext68llm_e15    3      50.3 +-  0.2      95.5 +-  0.5      84.5 +-  0.1       2.0 +-  0.0      76.7 +-  0.4      98.9 +-  0.0
+r50_ext150_e15      3      57.3 +-  0.2      95.7 +-  0.1      84.6 +-  0.1       5.0 +-  0.8      69.7 +-  0.3      98.5 +-  0.0
+r50_ext300_e15      3      64.8 +-  0.2      96.5 +-  0.7      84.6 +-  0.1       2.9 +-  0.5      58.0 +-  0.3      97.6 +-  0.0
+
+mean +- std over seeds, last epoch, in %. unseen_top1/top5: ranking among the
+15 val_unseen animals; unseen_top1_gzsl: among all 99 (generalized zero-shot).

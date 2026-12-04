@@ -1,0 +1,62 @@
+1) val_unseen top-1 among 15 animals: point estimate and 95% bootstrap CI over animals
+   group              runs  top-1   95% CI
+   r50_ext150_e15        3   57.4   [39.4, 73.5]
+   r50_ext300_e15        3   64.8   [48.4, 79.4]
+   r50_ext68llm_e15      3   50.3   [30.9, 69.9]
+
+2) GZSL over all 99 animals (acc on val_seen / val_unseen photos, H = harmonic mean)
+   group               seen unseen     H | gamma*  seen unseen     H | AUSUC
+   r50_ext150_e15      69.7    5.0   9.4 |   11.2  50.9   41.1  45.5 |  29.2
+   r50_ext300_e15      57.8    2.9   5.5 |   10.3  43.7   46.2  44.9 |  28.0
+   r50_ext68llm_e15    76.7    2.0   3.9 |   10.5  54.2   33.3  41.2 |  25.5
+   gamma = 0 is the plain ranking; gamma* maximises H on validation (fix it before test).
+
+3) Per-animal accuracy and confusions (pooled over seeds)
+   r50_ext150_e15: Spearman(acc, distance to nearest row) = -0.15 (p = 0.583)
+     octopus    acc   0.8%  confused with herring    (rows differ in 12 attrs)  nearest row: crayfish (5)
+     pony       acc   5.0%  confused with reindeer   (rows differ in  6 attrs)  nearest row: reindeer (6)
+     hamster    acc   6.9%  confused with mole       (rows differ in  5 attrs)  nearest row: mole (5)
+     raccoon    acc  39.5%  confused with mole       (rows differ in  7 attrs)  nearest row: hamster (6)
+     pitviper   acc  50.4%  confused with herring    (rows differ in  9 attrs)  nearest row: herring (9)
+     tuna       acc  50.8%  confused with herring    (rows differ in  2 attrs)  nearest row: herring (2)
+     parakeet   acc  68.2%  confused with sparrow    (rows differ in  7 attrs)  nearest row: sparrow (7)
+     herring    acc  70.0%  confused with tuna       (rows differ in  2 attrs)  nearest row: tuna (2)
+     hare       acc  72.2%  confused with reindeer   (rows differ in  8 attrs)  nearest row: mole (4)
+     reindeer   acc  80.5%  confused with pony       (rows differ in  6 attrs)  nearest row: pony (6)
+     moth       acc  84.1%  confused with crayfish   (rows differ in  9 attrs)  nearest row: sparrow (5)
+     mole       acc  84.3%  confused with hare       (rows differ in  4 attrs)  nearest row: hare (4)
+     sparrow    acc  87.6%  confused with parakeet   (rows differ in  7 attrs)  nearest row: moth (5)
+     crayfish   acc  88.1%  confused with moth       (rows differ in  9 attrs)  nearest row: octopus (5)
+     swan       acc  94.6%  confused with sparrow    (rows differ in  6 attrs)  nearest row: sparrow (6)
+   r50_ext300_e15: Spearman(acc, distance to nearest row) = 0.04 (p = 0.896)
+     octopus    acc   3.4%  confused with herring    (rows differ in 12 attrs)  nearest row: crayfish (5)
+     pony       acc   6.7%  confused with reindeer   (rows differ in  6 attrs)  nearest row: reindeer (6)
+     tuna       acc  40.9%  confused with herring    (rows differ in  2 attrs)  nearest row: herring (2)
+     hare       acc  61.6%  confused with mole       (rows differ in  4 attrs)  nearest row: mole (4)
+     parakeet   acc  61.7%  confused with sparrow    (rows differ in  7 attrs)  nearest row: sparrow (7)
+     raccoon    acc  66.1%  confused with mole       (rows differ in  7 attrs)  nearest row: hamster (6)
+     pitviper   acc  78.6%  confused with herring    (rows differ in  9 attrs)  nearest row: herring (9)
+     hamster    acc  79.2%  confused with mole       (rows differ in  5 attrs)  nearest row: mole (5)
+     herring    acc  80.2%  confused with tuna       (rows differ in  2 attrs)  nearest row: tuna (2)
+     crayfish   acc  81.1%  confused with moth       (rows differ in  9 attrs)  nearest row: octopus (5)
+     mole       acc  81.7%  confused with pitviper   (rows differ in 12 attrs)  nearest row: hare (4)
+     reindeer   acc  83.1%  confused with pony       (rows differ in  6 attrs)  nearest row: pony (6)
+     moth       acc  90.0%  confused with crayfish   (rows differ in  9 attrs)  nearest row: sparrow (5)
+     sparrow    acc  93.0%  confused with parakeet   (rows differ in  7 attrs)  nearest row: moth (5)
+     swan       acc  95.4%  confused with sparrow    (rows differ in  6 attrs)  nearest row: sparrow (6)
+   r50_ext68llm_e15: Spearman(acc, distance to nearest row) = -0.16 (p = 0.564)
+     octopus    acc   1.5%  confused with tuna       (rows differ in 10 attrs)  nearest row: crayfish (5)
+     parakeet   acc   2.5%  confused with sparrow    (rows differ in  7 attrs)  nearest row: sparrow (7)
+     pony       acc   3.0%  confused with reindeer   (rows differ in  6 attrs)  nearest row: reindeer (6)
+     raccoon    acc   5.1%  confused with mole       (rows differ in  7 attrs)  nearest row: hamster (6)
+     hamster    acc  26.1%  confused with mole       (rows differ in  5 attrs)  nearest row: mole (5)
+     herring    acc  37.2%  confused with tuna       (rows differ in  2 attrs)  nearest row: tuna (2)
+     hare       acc  47.3%  confused with reindeer   (rows differ in  8 attrs)  nearest row: mole (4)
+     pitviper   acc  55.6%  confused with herring    (rows differ in  9 attrs)  nearest row: herring (9)
+     mole       acc  60.8%  confused with hare       (rows differ in  4 attrs)  nearest row: hare (4)
+     moth       acc  68.7%  confused with crayfish   (rows differ in  9 attrs)  nearest row: sparrow (5)
+     crayfish   acc  82.7%  confused with herring    (rows differ in 12 attrs)  nearest row: octopus (5)
+     tuna       acc  88.4%  confused with herring    (rows differ in  2 attrs)  nearest row: herring (2)
+     swan       acc  89.7%  confused with sparrow    (rows differ in  6 attrs)  nearest row: sparrow (6)
+     reindeer   acc  92.9%  confused with pony       (rows differ in  6 attrs)  nearest row: pony (6)
+     sparrow    acc  95.2%  confused with hamster    (rows differ in 14 attrs)  nearest row: moth (5)
