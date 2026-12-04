@@ -95,10 +95,10 @@ def main():
         rise_maps = {}
 
         def cam(xb, j, _chunk=None):  # noqa: F811 - same interface as AttributeCAM
-            return [rise_maps[i][j] for i in _chunk]
+            return [rise_maps[i][j].astype(np.float32) for i in _chunk]
 
     items = sample_items(index[args.split], args.n_images, per_animal=max(args.n_images // 15, 5), seed=args.seed)
-    print(f"{run_dir.name}: {len(items)} photos from {args.split}")
+    print(f"{run_dir.name}: {len(items)} photos from {args.split}", flush=True)
 
     # Load inputs, RGB views and the main box in input pixels.
     xs, rgbs, boxes = [], [], []
@@ -133,16 +133,20 @@ def main():
                         x = X[i]
                         blurred = gaussian_blur(x, kernel_size=[51, 51], sigma=[size / 10] * 2)
                         m = np.clip(ex.rise(x, blurred), 0, None)
-                        rise_maps[i] = m / np.maximum(m.max(axis=(1, 2), keepdims=True), 1e-12)
+                        m = m / np.maximum(m.max(axis=(1, 2), keepdims=True), 1e-12)
+                        # half resolution, float16: 400 photos x 40 maps at full size need ~3 GB of RAM
+                        m = m.reshape(m.shape[0], m.shape[1] // 2, 2, m.shape[2] // 2, 2).mean((2, 4))
+                        rise_maps[i] = m.astype(np.float16)
                 maps = cam(None, j, chunk)
             else:
                 maps = cam(X[chunk].to(device), j)
             for i, m in zip(chunk, maps):
                 cams[(i, j)] = m
-                share, area = inside_box_share(m, boxes[i])
+                box = boxes[i] if args.method == "gradcam" else tuple(v / 2 for v in boxes[i])
+                share, area = inside_box_share(m, box)
                 if share is None:
                     continue
-                r = inside_box_ratio(m, boxes[i])
+                r = inside_box_ratio(m, box)
                 rows.append(dict(animal=items[i][1], file=items[i][0].name, attribute=attr,
                                  group=attribute_group(attr), prob=round(float(probs[i, j]), 3),
                                  share_inside=round(share, 3), box_area=round(area, 3),
@@ -214,7 +218,10 @@ def main():
         axes[0].imshow(rgbs[i])
         axes[0].set_title(f"{animal}\n({table.animal_split[animal]})", fontsize=8)
         for ax, j in zip(axes[1:], chosen):
-            ax.imshow(show_cam_on_image(rgbs[i], cams[(i, j)], use_rgb=True))
+            cm = cams[(i, j)]
+            if cm.shape != rgbs[i].shape[:2]:  # RISE maps are stored at half resolution
+                cm = np.kron(cm, np.ones((2, 2), dtype=np.float32))
+            ax.imshow(show_cam_on_image(rgbs[i], cm, use_rgb=True))
             ax.set_title(f"{table.attributes[j]} p={probs[i, j]:.2f}\n[{attribute_group(table.attributes[j])}]",
                          fontsize=7)
         x1, y1, x2, y2 = boxes[i]
