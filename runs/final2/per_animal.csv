@@ -1,0 +1,65 @@
+group,animal,acc,confused_with
+baseline r50_crop_e15,calf,0.9753,lynx
+baseline r50_crop_e15,lynx,0.9680,aardvark
+baseline r50_crop_e15,flea,0.9427,seawasp
+baseline r50_crop_e15,skimmer,0.9314,slowworm
+baseline r50_crop_e15,toad,0.8918,seawasp
+baseline r50_crop_e15,porpoise,0.8088,haddock
+baseline r50_crop_e15,pheasant,0.7847,skimmer
+baseline r50_crop_e15,haddock,0.6637,dogfish
+baseline r50_crop_e15,slowworm,0.3067,flea
+baseline r50_crop_e15,cavy,0.2747,lynx
+baseline r50_crop_e15,dogfish,0.2164,haddock
+baseline r50_crop_e15,aardvark,0.1786,lynx
+baseline r50_crop_e15,penguin,0.1282,slowworm
+baseline r50_crop_e15,seawasp,0.0505,haddock
+baseline r50_crop_e15,clam,0.0064,haddock
+baseline r50_crop_e15,seal,0.0053,porpoise
+r50_ext300_e15,lynx,0.9817,aardvark
+r50_ext300_e15,calf,0.9815,lynx
+r50_ext300_e15,skimmer,0.9248,penguin
+r50_ext300_e15,toad,0.9004,seawasp
+r50_ext300_e15,flea,0.8710,seawasp
+r50_ext300_e15,cavy,0.8364,lynx
+r50_ext300_e15,porpoise,0.8039,dogfish
+r50_ext300_e15,slowworm,0.7867,flea
+r50_ext300_e15,seawasp,0.6313,haddock
+r50_ext300_e15,penguin,0.5788,skimmer
+r50_ext300_e15,dogfish,0.5205,seawasp
+r50_ext300_e15,pheasant,0.4097,skimmer
+r50_ext300_e15,haddock,0.3033,dogfish
+r50_ext300_e15,aardvark,0.2976,lynx
+r50_ext300_e15,clam,0.2949,seawasp
+r50_ext300_e15,seal,0.0423,porpoise
+r50_ext150_e15,calf,0.9753,lynx
+r50_ext150_e15,lynx,0.9726,aardvark
+r50_ext150_e15,toad,0.9264,seawasp
+r50_ext150_e15,skimmer,0.9216,penguin
+r50_ext150_e15,flea,0.9104,seawasp
+r50_ext150_e15,porpoise,0.8284,haddock
+r50_ext150_e15,cavy,0.4753,lynx
+r50_ext150_e15,penguin,0.4615,skimmer
+r50_ext150_e15,dogfish,0.4561,flea
+r50_ext150_e15,slowworm,0.4400,flea
+r50_ext150_e15,aardvark,0.3810,calf
+r50_ext150_e15,haddock,0.3273,dogfish
+r50_ext150_e15,pheasant,0.3056,skimmer
+r50_ext150_e15,clam,0.1474,flea
+r50_ext150_e15,seawasp,0.0859,haddock
+r50_ext150_e15,seal,0.0159,porpoise
+r50_ext68llm_e15,calf,0.9784,lynx
+r50_ext68llm_e15,flea,0.9498,lynx
+r50_ext68llm_e15,skimmer,0.9444,penguin
+r50_ext68llm_e15,lynx,0.9132,cavy
+r50_ext68llm_e15,toad,0.9091,flea
+r50_ext68llm_e15,pheasant,0.8194,lynx
+r50_ext68llm_e15,cavy,0.8179,lynx
+r50_ext68llm_e15,porpoise,0.8137,haddock
+r50_ext68llm_e15,haddock,0.7297,dogfish
+r50_ext68llm_e15,dogfish,0.5029,seawasp
+r50_ext68llm_e15,slowworm,0.3867,flea
+r50_ext68llm_e15,penguin,0.3223,skimmer
+r50_ext68llm_e15,aardvark,0.2976,lynx
+r50_ext68llm_e15,clam,0.1795,dogfish
+r50_ext68llm_e15,seawasp,0.1212,dogfish
+r50_ext68llm_e15,seal,0.0000,lynx

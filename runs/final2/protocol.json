@@ -1,0 +1,58 @@
+{
+ "created": "2026-12-04 15:32:16",
+ "git_commit": "ec5444c4d5f2d910070b07dd5c8d190cb9071557",
+ "test_split": "test_unseen",
+ "groups": [
+  "r50_ext300_e15",
+  "r50_ext150_e15",
+  "r50_ext68llm_e15"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "runs": {
+  "r50_ext300_e15_s0": {
+   "gamma_val": 10.270889924347824
+  },
+  "r50_ext300_e15_s1": {
+   "gamma_val": 10.197969086668008
+  },
+  "r50_ext300_e15_s2": {
+   "gamma_val": 10.336578811187676
+  },
+  "r50_ext150_e15_s0": {
+   "gamma_val": 12.171710409118308
+  },
+  "r50_ext150_e15_s1": {
+   "gamma_val": 10.803538152153523
+  },
+  "r50_ext150_e15_s2": {
+   "gamma_val": 10.522839000108085
+  },
+  "r50_ext68llm_e15_s0": {
+   "gamma_val": 11.000141522527604
+  },
+  "r50_ext68llm_e15_s1": {
+   "gamma_val": 10.240475387419751
+  },
+  "r50_ext68llm_e15_s2": {
+   "gamma_val": 10.139378492361267
+  },
+  "r50_crop_e15_s0": {
+   "gamma_val": 9.20982465952224
+  },
+  "r50_crop_e15_s1": {
+   "gamma_val": 9.1658746527546
+  },
+  "r50_crop_e15_s2": {
+   "gamma_val": 9.314687224873069
+  }
+ },
+ "baseline": [
+  "sweep1",
+  "r50_crop_e15"
+ ],
+ "primary": "r50_ext300_e15 vs r50_crop_e15: paired per-animal top-1 difference"
+}
